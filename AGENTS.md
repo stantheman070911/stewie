@@ -3,7 +3,8 @@
 Stewie is the Lean Core fork of Rakazo: `apps/api`, `apps/worker`, `apps/web` (plus `apps/cli`) on Postgres, with shared packages and Docker computers. The mobile and desktop apps are gone; their leftovers and the vendor adapters slated for removal are listed in `STATUS.md`—do not extend them. `ARCHITECTURE.md` maps the code.
 
 ## Core Philosophy
-Every line of code, dependency, and abstraction must earn its place. Apply first-principles thinking to every change: *Does this actually need to exist?*
+
+Every line of code, dependency, and abstraction must earn its place. Apply first-principles thinking to every change: _Does this actually need to exist?_
 
 - **Optimize for less unnecessary code**, not just fewer lines of code.
 - **Delete rather than accumulate.** Removing code beats adding wrappers or new layers.
@@ -11,6 +12,7 @@ Every line of code, dependency, and abstraction must earn its place. Apply first
 - **No aesthetic refactoring.** Every change must yield a measurable improvement in simplicity, correctness, maintainability, or reliability.
 
 ## Working Method
+
 > "There is nothing so useless as doing efficiently that which should not be done at all."
 
 Follow these steps in order. Do not skip ahead.
@@ -39,11 +41,13 @@ Follow these steps in order. Do not skip ahead.
    - Do not build tooling or frameworks for one-time tasks. When in doubt, leave it manual.
 
 ## Safety
+
 - Treat the repository as public. Never commit secrets, `.env` files, private URLs, personal data, or anything that identifies a person, machine, or account. Review `git status` and the staged diff before every commit, and never force-add ignored files.
 - Auth, secrets, sandbox boundaries, host commands, and integrations are security-sensitive. Any new column holding a sealed value (name contains `cipher`) goes in `packages/adapters/src/secrets/secret-holder-columns.json`.
 - In `createDb`, wrap Prisma with content encryption, then row-level security, then text sanitization.
 
 ## Architecture
+
 - Shared behavior, contracts, API logic, and reusable UI live in packages. The frontend expresses intent and renders state; the backend owns orchestration, authorization, validation, retries, and provider translation.
 - The core product needs no hosted vendor. Optional services sit behind a provider-neutral interface in `@stewie/adapter-kit`, stay off until configured, and load through dynamic `import()`. Each provider lives in `packages/adapters/src/providers/<family>/<id>/` and imports no other provider. Outside adapters, never hardcode a vendor name or branch on a provider id; declare capabilities in the provider's descriptor (for computers, `sandboxKindCapabilities(kind)`).
 - Configure providers and models through shared connection settings, never provider-specific environment variables.
@@ -54,7 +58,8 @@ Follow these steps in order. Do not skip ahead.
 - Every migration must work with the previous release's code. Drop a table or column by removing it from the schema and code and adding a migration whose first line is `-- deferred`. Mark code kept only for the previous release with `compat-shim(after vX.Y.Z)`.
 
 ## Code & Guardrails
-- **Simplicity & scope:** One source of truth, no unused flexibility, and no helpers/wrappers for single-use logic (wait for concrete repetition). Comment only *why*, never *what*. Fix only what was asked; note unrelated tech debt in your final report instead of touching it.
+
+- **Simplicity & scope:** One source of truth, no unused flexibility, and no helpers/wrappers for single-use logic (wait for concrete repetition). Comment only _why_, never _what_. Fix only what was asked; note unrelated tech debt in your final report instead of touching it.
 - **No silent workarounds:** Never suppress linter warnings, weaken types (`any`, `@ts-ignore`), or bypass failing tests to make a check pass.
 - **Use shared primitives** (enforced by `pnpm checks`):
   - Waits and retries: `retry`, `pollUntil`, `deadlineSignal`, `abortableDelay`, and `parseRetryAfter` from `@stewie/core`.
@@ -67,15 +72,18 @@ Follow these steps in order. Do not skip ahead.
 - **Formatting:** Format with Biome (`pnpm format`); never run Prettier.
 
 ## UI
+
 - Read `DESIGN.md` first. Use `@stewie/ui-tokens` colors (never hex or `[var(--…)]`), the shadcn/Base UI components in `packages/ui-web` (`SectionHeading`, `OptionSelect`, `FieldGroup` / `Field` / `FieldLabel`), and the `size` prop for control heights.
 - Keep copy minimal and reveal advanced options only when relevant, ensuring every control states what it acts on. No raw ids on screen, and no em dashes joining clauses. Review UI changes with `.agents/skills/ux-declutter/SKILL.md`.
 
 ## Tests & Checks
+
 - Add a test only for behavior no existing test would catch. Call functions directly instead of mocking modules or starting processes; tests that start processes go in `vitest.processes.json`.
 - Use `deferred()` and `flush()` from `@stewie/core/test-async` and `vi.waitFor`, never hand-rolled resolvers or sleep loops. Keep tests offline and deterministic. Prune tests with `.agents/skills/prune-tests/SKILL.md`.
 - When a convention can be checked mechanically, add a check under `scripts/checks/`.
 
 ## Pull Requests & Before Finishing
+
 - Verify every modified line directly serves the stated one-sentence goal, then run `pnpm checks`, `pnpm lint`, and `pnpm check` before pushing.
 - One feature or fix per PR. Titles are one plain sentence with no type prefix.
 - Descriptions use `## What`, `## Why`, `## Changes` (decisions, not a file tour), `## Risk` (only when real), and `## Tested`, in plain words and under ~350 words.
