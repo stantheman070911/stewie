@@ -4,7 +4,6 @@ import type {
   RealtimeFanout,
   SecretStore,
 } from "@stewie/adapter-kit";
-import { resolveMeetingSigningKey } from "@stewie/core/node/secrets-guard";
 import type { PrismaClient, ThreadEvents } from "@stewie/db";
 import {
   createThreadEvents,
@@ -17,14 +16,6 @@ import {
 } from "@stewie/db";
 import { bestEffort, getLogger } from "@stewie/logging";
 import { createProductAnalytics } from "../analytics/product-analytics.js";
-import { meetingCalendarScope } from "../meetings/calendar/calendar-notifications.js";
-import { MeetingCalendarService } from "../meetings/calendar/calendar-service.js";
-import { configuredMeetingMedia } from "../meetings/meeting-media-grant.js";
-import {
-  configuredMeetingProviders,
-  configuredMeetingSpaces,
-} from "../meetings/meeting-provider.js";
-import { MeetingService } from "../meetings/meeting-service.js";
 import { ChatSdkMessagingSurface } from "../messaging/chat-sdk-surface.js";
 import { installedMessaging } from "../messaging/messaging-composition.js";
 import type { MessagingEnvironmentValues } from "../messaging/messaging-platforms.js";
@@ -157,41 +148,6 @@ export function configuredMessaging(input: {
     ? new ChatSdkMessagingSurface(platforms)
     : undefined;
   return installedMessaging(input.prisma, input.secrets, env, legacy, input.jobs);
-}
-
-/** The configured meeting and calendar providers and the services over them. */
-export async function createMeetingServices(input: {
-  prisma: PrismaClient;
-  jobs: JobPublisher;
-  events: ThreadEvents;
-  webOrigin: string;
-}) {
-  const { prisma, jobs, events } = input;
-  const { meeting: provider, calendar: calendarProvider } = await configuredMeetingProviders();
-  const media = provider && configuredMeetingMedia();
-  const meetings = new MeetingService({
-    prisma,
-    jobs,
-    events,
-    provider,
-    spaceIds: provider && configuredMeetingSpaces(provider),
-    buildJoin: media?.buildJoin,
-  });
-  const calendar =
-    calendarProvider &&
-    new MeetingCalendarService({
-      prisma,
-      jobs,
-      provider: calendarProvider,
-      webOrigin: input.webOrigin,
-      oauthStateKey: resolveMeetingSigningKey(),
-      enabled: (spaceId) => meetings.enabled(spaceId),
-      buildJoin: media?.buildJoin ?? ((join) => join),
-      publish: async ({ spaceId, userId }) => {
-        await events.publishSpaceChange?.(meetingCalendarScope(spaceId, userId), "meetingCalendar");
-      },
-    });
-  return { provider, media, meetings, calendar };
 }
 
 /** Closes what every server process holds, after its own work has stopped. */

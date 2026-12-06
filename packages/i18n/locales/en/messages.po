@@ -533,10 +533,6 @@ msgstr "{summary} Your backup models also failed."
 msgid "{title}, {label}"
 msgstr "{title}, {label}"
 
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "{title}, {status}"
-msgstr "{title}, {status}"
-
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "{title}, saved as {savedAs}"
 msgstr "{title}, saved as {savedAs}"
@@ -1145,11 +1141,6 @@ msgstr "Another agent"
 msgid "Another assistant"
 msgstr "Another assistant"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Another bot"
-msgstr "Another bot"
-
 #: apps/web/src/components/call/IncomingCall.tsx
 msgctxt "incoming call"
 msgid "Answer"
@@ -1384,10 +1375,6 @@ msgstr "Authorize this server so agents can use its tools. A popup opens."
 msgid "Auto"
 msgstr "Auto"
 
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Auto-join"
-msgstr "Auto-join"
-
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
 msgid "Automated senders"
 msgstr "Automated senders"
@@ -1447,10 +1434,6 @@ msgstr "Back to comments"
 #: apps/web/src/components/pages/PageReviewHost.tsx
 msgid "Back to latest"
 msgstr "Back to latest"
-
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
-msgid "Back to meetings"
-msgstr "Back to meetings"
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Back to sign in"
@@ -1642,10 +1625,6 @@ msgstr "Button “{button}” · read from the page, not checked"
 msgid "Cached"
 msgstr "Cached"
 
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Calendar options"
-msgstr "Calendar options"
-
 #: apps/web/src/pages/shell/chat/chat-header.tsx
 msgid "Call"
 msgstr "Call"
@@ -1705,7 +1684,6 @@ msgstr "Can't read images"
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/create-bot-dialog.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
 msgid "Cancel"
 msgstr "Cancel"
@@ -1879,10 +1857,6 @@ msgstr "Checking connection…"
 msgid "Checking…"
 msgstr "Checking…"
 
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Choose"
-msgstr "Choose"
-
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Choose a bot shape, color, or upload an image"
 msgstr "Choose a bot shape, color, or upload an image"
@@ -1942,11 +1916,6 @@ msgstr "Choose how to use Stewie"
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Choose your {home} folder, or a backup of it."
 msgstr "Choose your {home} folder, or a backup of it."
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Choosing a join option shares transcripts with this Space."
-msgstr "Choosing a join option shares transcripts with this Space."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -2243,11 +2212,6 @@ msgstr "Confirm removal"
 msgid "Connect"
 msgstr "Connect"
 
-#. placeholder {0}: list.data.calendarLabel
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Connect {0}"
-msgstr "Connect {0}"
-
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Connect {app}"
 msgstr "Connect {app}"
@@ -2331,14 +2295,6 @@ msgstr "Connected"
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Connected {0}."
 msgstr "Connected {0}."
-
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Connecting calendar…"
-msgstr "Connecting calendar…"
-
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Connecting shares calendar access with the meeting service. You choose which meetings your bot joins."
-msgstr "Connecting shares calendar access with the meeting service. You choose which meetings your bot joins."
 
 #: packages/i18n/src/computer-preview.ts
 msgid "Connecting to the screen…"
@@ -2681,10 +2637,6 @@ msgstr "Could not delete space"
 msgid "Could not delete this artifact."
 msgstr "Could not delete this artifact."
 
-#: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
-msgid "Could not delete transcript"
-msgstr "Could not delete transcript"
-
 #: apps/web/src/components/settings/McpClientsSettings.tsx
 msgid "Could not disconnect"
 msgstr "Could not disconnect"
@@ -2784,10 +2736,6 @@ msgstr "Could not load bots. Reload to try again."
 msgid "Could not load bots. Reload to try again."
 msgstr "Could not load bots. Reload to try again."
 
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Could not load calendar"
-msgstr "Could not load calendar"
-
 #: packages/i18n/src/computer-usage.ts
 msgid "Could not load computer hours"
 msgstr "Could not load computer hours"
@@ -2862,10 +2810,6 @@ msgstr "Could not load this chat."
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 msgid "Could not load this file."
 msgstr "Could not load this file."
-
-#: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
-msgid "Could not load transcript"
-msgstr "Could not load transcript"
 
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Could not load usage."
@@ -3078,10 +3022,6 @@ msgstr "Could not send reset email"
 msgid "Could not send that"
 msgstr "Could not send that"
 
-#: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
-msgid "Could not share transcript"
-msgstr "Could not share transcript"
-
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "Could not show the credential"
 msgstr "Could not show the credential"
@@ -3141,17 +3081,9 @@ msgstr "Could not update billing"
 msgid "Could not update bot access"
 msgstr "Could not update bot access"
 
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Could not update calendar"
-msgstr "Could not update calendar"
-
 #: apps/web/src/components/computers/ComputerMaintenanceActions.tsx
 msgid "Could not update computer"
 msgstr "Could not update computer"
-
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
-msgid "Could not update meetings"
-msgstr "Could not update meetings"
 
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Could not update name"
@@ -3517,14 +3449,6 @@ msgstr "Delete this shared login and its session?"
 msgid "Delete this Space's credentials?"
 msgstr "Delete this Space's credentials?"
 
-#: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
-msgid "Delete this transcript?"
-msgstr "Delete this transcript?"
-
-#: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
-msgid "Delete transcript"
-msgstr "Delete transcript"
-
 #: apps/web/src/pages/shell/chat/message-view.tsx
 msgid "deleted"
 msgstr "deleted"
@@ -3666,14 +3590,6 @@ msgstr "Disconnect {name}"
 msgid "Disconnect {name}?"
 msgstr "Disconnect {name}?"
 
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Disconnect calendar"
-msgstr "Disconnect calendar"
-
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Disconnect calendar?"
-msgstr "Disconnect calendar?"
-
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Disconnect Self-hosted"
 msgstr "Disconnect Self-hosted"
@@ -3681,10 +3597,6 @@ msgstr "Disconnect Self-hosted"
 #: apps/web/src/pages/model-settings/use-model-settings.ts
 msgid "Disconnected {disconnectName}."
 msgstr "Disconnected {disconnectName}."
-
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Disconnecting calendar…"
-msgstr "Disconnecting calendar…"
 
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -4217,10 +4129,6 @@ msgstr "Get a sign-in code"
 msgid "Get an email address"
 msgstr "Get an email address"
 
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
-msgid "Get permission to record and share the transcript with this Space."
-msgstr "Get permission to record and share the transcript with this Space."
-
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Getting ready"
 msgstr "Getting ready"
@@ -4482,11 +4390,6 @@ msgstr "In progress"
 msgid "In review"
 msgstr "In review"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "In the meeting"
-msgstr "In the meeting"
-
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 msgid "In this bot"
 msgstr "In this bot"
@@ -4682,25 +4585,6 @@ msgstr "Join {organizationName}"
 msgid "Join {spaceName}"
 msgstr "Join {spaceName}"
 
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
-msgid "Join meeting"
-msgstr "Join meeting"
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Join this meeting"
-msgstr "Join this meeting"
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Join this series"
-msgstr "Join this series"
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Joining…"
-msgstr "Joining…"
-
 #: apps/web/src/pages/shell/chat/transcript.tsx
 msgid "Jump to latest"
 msgstr "Jump to latest"
@@ -4806,18 +4690,9 @@ msgstr "Leave"
 msgid "Leave {0}?"
 msgstr "Leave {0}?"
 
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
-msgid "Leave meeting"
-msgstr "Leave meeting"
-
 #: apps/web/src/components/spaces/SpaceMembersSettings.tsx
 msgid "Leave space"
 msgstr "Leave space"
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Leaving…"
-msgstr "Leaving…"
 
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/shell/use-palette-actions.ts
@@ -4878,10 +4753,6 @@ msgstr "Loading"
 msgid "Loading activity…"
 msgstr "Loading activity…"
 
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Loading calendar…"
-msgstr "Loading calendar…"
-
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
 msgid "Loading integrations…"
 msgstr "Loading integrations…"
@@ -4893,10 +4764,6 @@ msgstr "Loading MCP events…"
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "Loading MCP servers…"
 msgstr "Loading MCP servers…"
-
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
-msgid "Loading meetings…"
-msgstr "Loading meetings…"
 
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 msgid "Loading model catalog…"
@@ -4917,10 +4784,6 @@ msgstr "Loading plugins…"
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 msgid "Loading preview…"
 msgstr "Loading preview…"
-
-#: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
-msgid "Loading transcript…"
-msgstr "Loading transcript…"
 
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "Loading usage…"
@@ -5116,29 +4979,6 @@ msgstr "MCP servers"
 #: packages/i18n/src/thinking-level.ts
 msgid "Medium"
 msgstr "Medium"
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Meeting ended"
-msgstr "Meeting ended"
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Meeting failed"
-msgstr "Meeting failed"
-
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
-msgid "Meeting joins are unavailable."
-msgstr "Meeting joins are unavailable."
-
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
-msgid "Meeting link"
-msgstr "Meeting link"
-
-#: apps/web/src/pages/shell/chat/chat-header.tsx
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
-msgid "Meetings"
-msgstr "Meetings"
 
 #: packages/i18n/src/identity-display.ts
 msgid "Member"
@@ -5789,10 +5629,6 @@ msgstr "No tickets yet"
 msgid "No trigger"
 msgstr "No trigger"
 
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "No upcoming meetings"
-msgstr "No upcoming meetings"
-
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "No usage for this selection."
 msgstr "No usage for this selection."
@@ -6383,11 +6219,6 @@ msgstr "PR reviewer"
 msgid "Preferences"
 msgstr "Preferences"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Preparing transcript…"
-msgstr "Preparing transcript…"
-
 #: apps/web/src/components/integrations/skills-dialog.tsx
 #: apps/web/src/pages/plugins/github-import.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
@@ -6573,10 +6404,6 @@ msgstr "Received"
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "Recent"
 msgstr "Recent"
-
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
-msgid "Recent meetings"
-msgstr "Recent meetings"
 
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 msgid "Recent payments"
@@ -7318,11 +7145,6 @@ msgstr "Schedule"
 msgid "Schedule delayed"
 msgstr "Schedule delayed"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Scheduled"
-msgstr "Scheduled"
-
 #: apps/web/src/components/billing/CreditChoice.tsx
 msgid "Scheduled routines"
 msgstr "Scheduled routines"
@@ -7446,11 +7268,6 @@ msgstr "Security & Ops"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Security code"
 msgstr "Security code"
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Selected"
-msgstr "Selected"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Self-hosted"
@@ -7599,10 +7416,6 @@ msgstr "Share “{title}”"
 #: apps/web/src/components/call/AiDataConsentDialog.tsx
 msgid "Share data with {name}?"
 msgstr "Share data with {name}?"
-
-#: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
-msgid "Share transcript with Space"
-msgstr "Share transcript with Space"
 
 #: apps/web/src/components/call/AiDataConsentDialog.tsx
 msgid "Share voice data with {name}?"
@@ -7786,19 +7599,9 @@ msgstr "Skills"
 msgid "Skip"
 msgstr "Skip"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Skip this meeting"
-msgstr "Skip this meeting"
-
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Skip unrelated memories"
 msgstr "Skip unrelated memories"
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Skipped"
-msgstr "Skipped"
 
 #: apps/web/src/components/computers/ComputerCard.tsx
 msgid "Skipped"
@@ -7890,11 +7693,6 @@ msgstr "Source"
 #: packages/i18n/src/identity-display.ts
 msgid "Space"
 msgstr "Space"
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Space limit reached"
-msgstr "Space limit reached"
 
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Spaces"
@@ -8036,11 +7834,6 @@ msgstr "stewie-shared and IDs starting with bot- are reserved for Stewie."
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Stop"
 msgstr "Stop"
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Stop joining this series"
-msgstr "Stop joining this series"
 
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
 msgid "Stop reading aloud"
@@ -8309,10 +8102,6 @@ msgstr "The shared link stops working"
 #: packages/i18n/src/run-error.ts
 msgid "The sign-in token expired or was revoked. Connect that model provider again."
 msgstr "The sign-in token expired or was revoked. Connect that model provider again."
-
-#: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
-msgid "The transcript will be removed from Stewie."
-msgstr "The transcript will be removed from Stewie."
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "The unused difference is credited to your next invoice."
@@ -8679,18 +8468,8 @@ msgid "Transcribing…"
 msgstr "Transcribing…"
 
 #: apps/web/src/components/call/CallCard.tsx
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
 msgid "Transcript"
 msgstr "Transcript"
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Transcript ready"
-msgstr "Transcript ready"
-
-#: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
-msgid "Transcript turns"
-msgstr "Transcript turns"
 
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "Transcription API key"
@@ -8750,7 +8529,6 @@ msgstr "Trusted sites"
 #: apps/web/src/pages/routines/RoutineRunHistory.tsx
 #: apps/web/src/pages/SharedPage.tsx
 #: apps/web/src/pages/shell/composer/composer-error.tsx
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 #: apps/web/src/pages/space/SpaceSearch.tsx
 msgid "Try again"
@@ -8831,10 +8609,6 @@ msgstr "Unsupported file type: {0}"
 msgid "until {end}"
 msgstr "until {end}"
 
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Untitled meeting"
-msgstr "Untitled meeting"
-
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Up to {limit} sites."
 msgstr "Up to {limit} sites."
@@ -8842,10 +8616,6 @@ msgstr "Up to {limit} sites."
 #: packages/i18n/src/computer-usage.ts
 msgid "Up to {vcpus} vCPU and {memoryGb} GB, {hours} Standard computer hours a month"
 msgstr "Up to {vcpus} vCPU and {memoryGb} GB, {hours} Standard computer hours a month"
-
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Upcoming meetings"
-msgstr "Upcoming meetings"
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Update"
@@ -9094,14 +8864,6 @@ msgstr "View all"
 msgid "View source"
 msgstr "View source"
 
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
-msgid "View transcript"
-msgstr "View transcript"
-
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
-msgid "View transcript: {platform}, {time}"
-msgstr "View transcript: {platform}, {time}"
-
 #: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -9116,11 +8878,6 @@ msgstr "Voice data sharing was not allowed."
 #: apps/web/src/lib/calls/tts.ts
 msgid "Voice request timed out."
 msgstr "Voice request timed out."
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
-msgid "Waiting for admission"
-msgstr "Waiting for admission"
 
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Waiting for you to sign in"
@@ -9374,10 +9131,6 @@ msgstr "Your apps"
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Your bot"
 msgstr "Your bot"
-
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Your bot will be removed from upcoming meetings on this calendar."
-msgstr "Your bot will be removed from upcoming meetings on this calendar."
 
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Your card is charged {annualPrice} today, less the unused part of this month."

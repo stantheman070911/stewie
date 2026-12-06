@@ -9,7 +9,6 @@ import {
   isBackgroundRunTrigger,
   isOwnerStartedRun,
 } from "@stewie/core";
-import { READ_MEETING_TRANSCRIPT } from "../../meetings/meeting-chat.tool-definition.js";
 import { filterImageReturningComputerTools } from "../../models/model-vision.js";
 import { agentConnectionTools, builtinAgentTools } from "../../tools/builtin.tool-definition.js";
 import { shellDescription } from "../../tools/builtin-computer.tool-definition.js";
@@ -37,7 +36,6 @@ export const READ_ONLY_AGENT_TOOLS = new Set([
   "list_fleet",
   "read_file",
   "read_history",
-  READ_MEETING_TRANSCRIPT,
   "read_email",
   "search_history",
   "request_takeover",
@@ -125,7 +123,6 @@ export function selectBuiltinToolsForRun(options: {
   historyRetrievalEnabled?: boolean;
   /** See historyMyChatsAllowed; otherwise search_history offers only this chat. */
   historyMyChats?: boolean;
-  meetingTranscriptsAvailable?: boolean;
   /** False when the bot's computer provider is unavailable (e.g. SANDBOX_PROVIDER=none). */
   computerAvailable?: boolean;
   graphicalToolsAllowed: boolean;
@@ -221,7 +218,6 @@ export function selectBuiltinToolsForRun(options: {
         tool.name !== "call_user") &&
       (options.historyRetrievalEnabled ||
         !["search_history", "read_history"].includes(tool.name)) &&
-      (options.meetingTranscriptsAvailable || tool.name !== READ_MEETING_TRANSCRIPT) &&
       (!options.messagingChannelRun ||
         (!SCHEDULE_TOOL_NAMES.has(tool.name) &&
           !SKILL_TOOL_NAMES.has(tool.name) &&

@@ -50,7 +50,6 @@ import {
   restoreTurnCheckpoint,
   serializeTurnCheckpoint,
   unresolvedTurnCheckpointCalls,
-  withoutSavedMeetingResult,
 } from "../../runs/turn/turn-checkpoint.js";
 import { neutralizeSpeakerLabels } from "../context/history-speakers.js";
 import type { RuntimeContextDecision } from "../context/runtime-context.js";
@@ -422,7 +421,7 @@ export class PiAgentRuntime implements AgentRuntime {
                 host.activeModel.config.thinkingLevel,
               ),
               systemPrompt,
-              initialMessages: history.map(withoutSavedMeetingResult),
+              initialMessages: history,
             });
           } catch (error) {
             getLogger().warn("Pi session recording could not start", {
@@ -907,7 +906,7 @@ export class PiAgentRuntime implements AgentRuntime {
             // Before any copy is kept: the recording below, and the checkpoint and provider
             // payloads that reuse this same message object.
             redactAskUserDetailInMessage(event.message, request.secrets);
-            await piSession?.appendMessage(withoutSavedMeetingResult(event.message));
+            await piSession?.appendMessage(event.message);
           }
           if (event.type === "tool_execution_start") {
             stopThinking();
@@ -1153,9 +1152,7 @@ export class PiAgentRuntime implements AgentRuntime {
                 });
                 unresolved.delete(call);
                 toolCalls += 1;
-                await piSession?.appendMessage(
-                  withoutSavedMeetingResult(agent.state.messages.at(-1)!),
-                );
+                await piSession?.appendMessage(agent.state.messages.at(-1)!);
                 if (host.pausePending || isTerminatingReplyResult(result)) {
                   if (!host.pausePending) {
                     // Replay must not run more calls or another model turn after the

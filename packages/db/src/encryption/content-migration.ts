@@ -20,7 +20,6 @@ interface TableSpec {
     | "memoryRevision"
     | "thread"
     | "botEmailMessage"
-    | "meetingSession"
     | "pageReaderState"
     | "task";
   /** Scans return them in this order as `values`. */
@@ -51,19 +50,6 @@ const TABLES: TableSpec[] = [
       FROM page_reader_states WHERE id > ${cursor} ORDER BY id LIMIT ${limit}`,
     writePlaintext: (id, row) => Prisma.sql`
       UPDATE page_reader_states SET "values" = ${JSON.stringify(row.values)}::jsonb WHERE id = ${id}`,
-  },
-  {
-    model: "MeetingSession",
-    delegate: "meetingSession",
-    columns: ["meetingUrl", "transcript"],
-    json: false,
-    scan: (cursor, limit) => Prisma.sql`
-      SELECT id, jsonb_build_array("meetingUrl", transcript) AS values, "spaceId", "userId" AS owner
-      FROM meeting_sessions WHERE id > ${cursor} AND ("meetingUrl" IS NOT NULL OR transcript IS NOT NULL)
-      ORDER BY id LIMIT ${limit}`,
-    writePlaintext: (id, row) =>
-      Prisma.sql`UPDATE meeting_sessions SET "meetingUrl" = ${row.meetingUrl as string | null},
-        transcript = ${row.transcript as string | null} WHERE id = ${id}`,
   },
   {
     model: "Message",
@@ -405,10 +391,6 @@ export async function contentEncryptionStatus(
     SELECT 'bot_email_messages', count(*), count(*) FILTER (WHERE NOT (text LIKE 'rkz1:%'
       AND subject LIKE 'rkz1:%' AND "fromAddress" LIKE 'rkz1:%' AND "fromName" LIKE 'rkz1:%'))
       FROM bot_email_messages
-    UNION ALL
-    SELECT 'meeting_sessions', count(*) FILTER (WHERE "meetingUrl" IS NOT NULL OR transcript IS NOT NULL),
-      count(*) FILTER (WHERE "meetingUrl" NOT LIKE 'rkz1:%' OR transcript NOT LIKE 'rkz1:%')
-      FROM meeting_sessions
     UNION ALL
     SELECT 'page_reader_states', count(*), count(*) FILTER (WHERE jsonb_array_length("values") > 0
       AND NOT jsonb_exists("values"->0, '$sealed'))

@@ -36,7 +36,6 @@ import {
 import { getLogger } from "@stewie/logging";
 import type { BillingService } from "../billing/billing.js";
 import type { SpaceDeletionDeps } from "../spaces/space-deletion.js";
-import { disconnectMeetingCalendarsForDeletion } from "../spaces/space-deletion.js";
 import { afterSpaceDeparture } from "../spaces/space-departure.js";
 
 /** Bounds one account or organization deletion attempt. Providers may ignore the abort signal, so
@@ -87,10 +86,6 @@ export async function deleteAccountContent(
     // refused by it, so nobody joins after this passes.
     await assertNoOwnedOrganizationWithMembers(deps.prisma, userId);
     const { claimId, spaceIds } = claim;
-    lease.signal.throwIfAborted();
-    await disconnectMeetingCalendarsForDeletion(deps, { userId });
-    lease.signal.throwIfAborted();
-    await disconnectClaimedSpaceCalendars(deps, spaceIds);
     lease.signal.throwIfAborted();
     // Cancel under the claims, so a checkout opened while another organization's cancellation
     // waits is refused by the deletion check instead of outliving the account.
@@ -183,8 +178,8 @@ type OrganizationDeletionDeps = SpaceDeletionDeps & {
 };
 
 /**
- * Claiming hides the organization from the owner's list. Calendar cleanup and subscription
- * cancellation run before content teardown, and a failure there releases a fresh claim.
+ * Claiming hides the organization from the owner's list. Subscription cancellation runs before
+ * content teardown, and a failure there releases a fresh claim.
  * Any later failure leaves the Spaces claimed, and deleting again, or the sweep once the lease
  * lapses, finishes. One attempt at a time holds the organization's lease, and renewing it keeps
  * the Spaces' claim fresh too, since space and account deletion still judge a claim by its age.
@@ -244,8 +239,6 @@ export async function deleteOrganization(
     // Work cut off by the deadline or a lost lease that resumes later starts nothing new: a later
     // attempt may own it.
     const stillLeased = () => lease.signal.throwIfAborted();
-    await disconnectClaimedSpaceCalendars(deps, spaceIds);
-    stillLeased();
     await keepOrganizationTrialUse(deps.prisma, organizationId);
     stillLeased();
     await deps.billing?.cancelOrganizationSubscriptions(organizationId);
@@ -335,12 +328,6 @@ export function finishStalledOrganizationDeletions(
         ),
       );
     });
-}
-
-function disconnectClaimedSpaceCalendars(deps: SpaceDeletionDeps, spaceIds: string[]) {
-  return settleAll(
-    spaceIds.map((spaceId) => disconnectMeetingCalendarsForDeletion(deps, { spaceId })),
-  );
 }
 
 /** Tears down the bots and computers matched, then deletes the claimed Spaces and their files. */

@@ -7,7 +7,6 @@ import { bestEffort, getLogger } from "@stewie/logging";
 import { redactToolArgsForReview } from "../../approvals/auto-review.js";
 import { sanitizeConnectorError } from "../../integrations/connector-safety.js";
 import { PICTURE_READING_TOOLS } from "../../media/tool-result-image.js";
-import { READ_MEETING_TRANSCRIPT } from "../../meetings/meeting-chat.tool-definition.js";
 import { sanitizeSensitiveText } from "../../runtime/pi/pi-runtime-errors.js";
 import {
   mapTurnTranscript,
@@ -94,11 +93,8 @@ export function keptToolArguments(args: unknown, secrets: string[]): ToolStepCal
 /** Tools whose results carry secret values or their names are not kept. */
 const SECRET_TOOL = /secret/i;
 
-// Re-read meeting transcripts through their access policy, including after deletion.
 const resultNeverKept = (completion: AgentToolCompletion) =>
-  Boolean(completion.paused) ||
-  SECRET_TOOL.test(completion.name) ||
-  completion.name === READ_MEETING_TRANSCRIPT;
+  Boolean(completion.paused) || SECRET_TOOL.test(completion.name);
 
 /** Whether a call whose result may be kept returned an image. */
 function returnedImage(completion: AgentToolCompletion): boolean {

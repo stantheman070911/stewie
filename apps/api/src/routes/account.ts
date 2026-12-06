@@ -6,7 +6,6 @@ import {
   isAutoReviewCheckerConfigured,
   listVoiceCatalog,
   loadUserIncomingCalls,
-  meetingCalendarScope,
   settleCallRequest,
   validateCreditOfferingChoice,
 } from "@stewie/adapters";
@@ -431,14 +430,11 @@ export function accountRoutes(ctx: RouterContext) {
         };
         const spaceChanges = async function* (
           signal: AbortSignal,
-          special?: "meetingCalendar" | "pages" | "deploymentModel" | "preferences",
+          special?: "pages" | "deploymentModel" | "preferences",
         ): AsyncGenerator<{ spaceChange: SpaceChangeKind }> {
           if (!followSpaceChanges) return;
           let scope = spaceId;
-          if (special === "meetingCalendar") {
-            if (!deps.meetingCalendar) return;
-            scope = meetingCalendarScope(spaceId, userId);
-          } else if (special === "pages") {
+          if (special === "pages") {
             scope = pageChangesScope(userId);
           } else if (special === "deploymentModel") {
             scope = deploymentModelChangesScope;
@@ -453,8 +449,7 @@ export function accountRoutes(ctx: RouterContext) {
               if (
                 special
                   ? spaceChange === special
-                  : spaceChange !== "meetingCalendar" &&
-                    spaceChange !== "pages" &&
+                  : spaceChange !== "pages" &&
                     spaceChange !== "deploymentModel" &&
                     spaceChange !== "preferences"
               )
@@ -482,7 +477,6 @@ export function accountRoutes(ctx: RouterContext) {
             followChatAlerts(userId, spaceId, signal),
             rosterChanges(signal),
             spaceChanges(signal),
-            spaceChanges(signal, "meetingCalendar"),
             spaceChanges(signal, "pages"),
             spaceChanges(signal, "deploymentModel"),
             spaceChanges(signal, "preferences"),

@@ -19,8 +19,6 @@ import type {
   McpConnector,
   McpEventClient,
   McpOAuthBroker,
-  MeetingCalendarService,
-  MeetingService,
   MessagingDelivery,
   MessagingInstallations,
   PiOAuthLogins,
@@ -41,9 +39,6 @@ import type { CreditCode } from "./billing/credit-codes.js";
 import { apiKeysRoutes } from "./bot-access/api-key-routes.js";
 import type { VoiceDeps } from "./calls/voice.js";
 import type { AppEnv } from "./env.js";
-import { meetingCalendarRoutes } from "./meetings/calendar/calendar-routes.js";
-import type { createMeetingAnswers } from "./meetings/meeting-answers.js";
-import { meetingRoutes } from "./meetings/meeting-routes.js";
 import { accountRoutes } from "./routes/account.js";
 import { availabilityRoutes } from "./routes/availability.js";
 import { boardsRoutes } from "./routes/boards.js";
@@ -72,9 +67,6 @@ export { HEARTBEAT_MS, SESSION_RECHECK_MS } from "./routes/shared.js";
 export { callMarkerClientNonce } from "./routes/threads.js";
 
 export interface RouterDeps {
-  meetings?: MeetingService;
-  meetingCalendar?: MeetingCalendarService;
-  meetingAnswers?: ReturnType<typeof createMeetingAnswers>;
   /** Hands a member's message to the notification provider, when the deployment has one. */
   notifications?: NotificationProvider;
   analytics?: ProductAnalytics;
@@ -180,8 +172,6 @@ export function createRouter(deps: RouterDeps) {
   return os.router({
     ...accountRoutes(ctx),
     ...apiKeysRoutes(ctx),
-    ...meetingRoutes(ctx),
-    ...meetingCalendarRoutes(ctx),
     ...spacesRoutes(ctx),
     ...organizationsRoutes(ctx),
     ...modelsRoutes(ctx),

@@ -2,7 +2,6 @@ import {
   configuredMessaging,
   createAgentHomeStore,
   createArtifactStore,
-  createMeetingServices,
   createSandboxProvider,
   GraphileJobPublisher,
   PostgresRealtimeFanout,
@@ -81,12 +80,6 @@ async function deleteAccount({ env, pool, prisma, secrets }: AdminContext, userI
       openSignup: env.messagingOpenSignup,
       pollInboundMessages: false,
     });
-    const { meetings, calendar: meetingCalendar } = await createMeetingServices({
-      prisma,
-      jobs,
-      events,
-      webOrigin: env.webOrigin,
-    });
     const hooks = accountDeletionHooks({
       events,
       billing:
@@ -99,8 +92,6 @@ async function deleteAccount({ env, pool, prisma, secrets }: AdminContext, userI
         home: createAgentHomeStore(env.dataDir, env.workspaceSaveLimits),
         artifacts: createArtifactStore(env.dataDir, prisma),
         messagingInstallations,
-        meetings,
-        meetingCalendar,
         secrets,
       },
     });

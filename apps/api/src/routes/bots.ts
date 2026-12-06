@@ -339,10 +339,9 @@ export function botsRoutes(ctx: RouterContext) {
       listArchived: authed.bots.listArchived.handler(async ({ context }) =>
         repos.listBots(context.actor, { archived: true }),
       ),
-      get: authed.bots.get.handler(async ({ context, input }) => {
-        const found = await repos.getBotView(context.actor, input.botId);
-        return { ...found, meetingsEnabled: await deps.meetings?.visible(context.actor, found.id) };
-      }),
+      get: authed.bots.get.handler(async ({ context, input }) =>
+        repos.getBotView(context.actor, input.botId),
+      ),
       create: authed.bots.create.handler(async ({ context, input }) => {
         // Older apps always send Original, which would pin every new bot to it.
         const { avatarSet: _ignored, ...request } = input;

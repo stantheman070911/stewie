@@ -1,7 +1,6 @@
 import type { Message } from "@earendil-works/pi-ai";
 import { getLogger } from "@stewie/logging";
 import { z } from "zod";
-import { withoutSavedMeetingResult } from "../../runs/turn/turn-checkpoint.js";
 import { USE_TOOL } from "../../tools/builtin.tool-definition.js";
 
 /**
@@ -33,7 +32,7 @@ function sentForm(message: Message): Message {
   void stewieHistory;
   void stewieMessageId;
   void stewieCreatedAt;
-  const kept = withoutSavedMeetingResult(rest as Message);
+  const kept = rest as Message;
   if (kept.role !== "toolResult") return kept;
   const { details, ...result } = kept as Message & { details?: unknown };
   void details;

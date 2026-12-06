@@ -14,7 +14,6 @@ import type {
   SecretStore,
 } from "@stewie/adapter-kit";
 import {
-  RetryJobLaterError,
   SandboxRateLimitError,
   SandboxUnavailableError,
   SandboxUnresponsiveError,
@@ -91,10 +90,8 @@ export function createBackgroundJobHandlers(deps: {
   paymentWallet?: PaymentWalletProvider | null;
   mediaGeneration?: MediaGenerationProvider;
   maxUploadSizeBytes?: number;
-  /** Sends a lifecycle mail; absent where account mail is not configured, and the job is dropped. */
-  meetingCalendarSync?: (job: BackgroundJobPayloads["meeting.calendar-sync"]) => Promise<void>;
   pageRevisionWork?: (requestId: string, attempt?: BackgroundJobAttempt) => Promise<void>;
-  meetingWork?: (job: BackgroundJobPayloads["meeting.work"]) => Promise<unknown>;
+  /** Sends a lifecycle mail; absent where account mail is not configured, and the job is dropped. */
   lifecycleEmail?: (job: BackgroundJobPayloads["email.lifecycle"]) => Promise<void>;
   /** Derives each task callback's signing secret; see `taskCallbackRootKey`. Absent sends none. */
   taskCallbackRootKey?: string;
@@ -255,14 +252,6 @@ export function createBackgroundJobHandlers(deps: {
     "call.expire": asOwner(thread, async (payload) => {
       await settleCallRequest(deps, { ...payload, from: ["ringing"], status: "missed" });
     }),
-    "meeting.calendar-sync": async (payload) => {
-      if (!deps.meetingCalendarSync) throw new RetryJobLaterError(60_000);
-      await deps.meetingCalendarSync(payload);
-    },
-    "meeting.work": async (payload) => {
-      if (!deps.meetingWork) throw new RetryJobLaterError(60_000);
-      await deps.meetingWork(payload);
-    },
     "purchase.poll": asOwner(purchase, async (payload) => {
       await pollPurchase(
         {

@@ -23,7 +23,7 @@ export function accountDeletionHooks(
   const seatsAfterDeletion = new Map<string, string[]>();
   return {
     beforeDeleteUser: async (userId) => {
-      // Calendar cleanup and billing run under the Space claims, before content teardown.
+      // Billing runs under the Space claims, before content teardown.
       await deleteAccountContent({ ...spaceDeletion, events: deps.events, billing }, userId);
       await removePiUserSessions(dataDir, userId);
       if (billing)

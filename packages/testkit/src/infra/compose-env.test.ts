@@ -75,7 +75,6 @@ const INDIRECT = {
   shared: [
     // core/secrets-guard.ts resolves these by name.
     "SANDBOX_SUPERVISOR_TOKEN",
-    "MEETING_SIGNING_KEY",
     // pi-local-provider.ts reads these through a small helper.
     "STEWIE_LOCAL_CONTEXT_WINDOW",
     "STEWIE_LOCAL_MAX_TOKENS",

@@ -1,4 +1,3 @@
-import type { MeetingCalendarService } from "@stewie/adapters";
 import type { DirectoryAccountChange } from "@stewie/auth";
 import type { PrismaClient, SpaceDeparture, ThreadEvents } from "@stewie/db";
 import {
@@ -11,7 +10,6 @@ import {
 export interface AccountStatusDeps {
   prisma: PrismaClient;
   events: Pick<ThreadEvents, "notify">;
-  meetingCalendar?: Pick<MeetingCalendarService, "disconnectUser">;
   /** What follows leaving a Space (as after `afterSpaceDeparture`); never throws. */
   afterDeparture(
     actor: { spaceId: string; userId: string },
@@ -114,7 +112,6 @@ export async function endDeactivatedAccess(deps: AccountStatusDeps, userId: stri
   const { prisma } = deps;
   const steps: Array<() => Promise<unknown>> = [
     () => prisma.session.deleteMany({ where: { userId } }),
-    async () => deps.meetingCalendar?.disconnectUser(userId),
     // A pending code would otherwise link a chat app to the account after this.
     () => prisma.messagingLinkCode.deleteMany({ where: { userId } }),
     // Installed page apps hold their own tokens, which a reactivation must not bring back.

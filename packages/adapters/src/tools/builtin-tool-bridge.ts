@@ -1,6 +1,5 @@
 import type { ConnectorTool, ToolSearchHit, ToolSearchRequest } from "@stewie/adapter-kit";
 import { FLEET_TOOL_NAMES } from "@stewie/contracts";
-import { READ_MEETING_TRANSCRIPT } from "../meetings/meeting-chat.tool-definition.js";
 import { BUILTIN_AGENT_TOOL_NAMES } from "../runs/tools/run-tool-selection.js";
 import { bridgeToolDefinitions } from "./builtin.tool-definition.js";
 import type { CatalogEntry } from "./lazy-tool-catalog.js";
@@ -53,7 +52,6 @@ export const CORE_BUILTIN_TOOL_NAMES: ReadonlySet<string> = new Set([
   "schedule_list",
   "search_history",
   "read_history",
-  READ_MEETING_TRANSCRIPT,
   "read_email",
   "send_email",
   "end_call",

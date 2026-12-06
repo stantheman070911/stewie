@@ -146,7 +146,6 @@ export type SpaceSource =
   | "memory_documents"
   | "memory_revisions"
   | "bot_email_messages"
-  | "meeting_sessions"
   | "page_reader_states"
   | "tasks";
 
@@ -178,7 +177,6 @@ export const ROW_OWNER: Record<SpaceSource, string> = {
   memory_documents: "userId",
   memory_revisions: "documentId",
   bot_email_messages: "botId",
-  meeting_sessions: "userId",
   page_reader_states: "userId",
   tasks: "threadId",
 };
@@ -202,7 +200,6 @@ const ROW_CONTEXT: Record<SpaceSource, string> = {
   memory_documents: `SELECT "spaceId", "userId" AS owner FROM memory_documents WHERE id = $1`,
   messages: `SELECT t."spaceId", m."threadId" AS owner FROM messages m JOIN threads t ON t.id = m."threadId" WHERE m.id = $1`,
   memory_revisions: `SELECT d."spaceId", r."documentId" AS owner FROM memory_revisions r JOIN memory_documents d ON d.id = r."documentId" WHERE r.id = $1`,
-  meeting_sessions: `SELECT "spaceId", "userId" AS owner FROM meeting_sessions WHERE id = $1`,
   bot_email_messages: `SELECT "spaceId", "botId" AS owner FROM bot_email_messages WHERE id = $1`,
   page_reader_states: `SELECT "spaceId", "userId" AS owner FROM page_reader_states WHERE id = $1`,
   tasks: `SELECT "spaceId", "threadId" AS owner FROM tasks WHERE id = $1`,
