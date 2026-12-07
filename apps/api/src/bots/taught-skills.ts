@@ -35,6 +35,7 @@ import {
   ClientError,
   computerUsingRuns,
   formatSkillRunPrompt,
+  runStatusSources,
   teachRecordingTtlMs,
 } from "@stewie/core";
 import type { createRepos, PrismaClient, ThreadEvents } from "@stewie/db";
@@ -103,7 +104,7 @@ async function cancelActiveRuns(
     where: {
       botId,
       userId: actor.userId,
-      status: { in: [...ACTIVE_RUN_STATUSES] },
+      status: runStatusSources("cancelled"),
       ...computerUsingRuns(),
     },
     data: { status: "cancelled", completedAt: new Date() },
