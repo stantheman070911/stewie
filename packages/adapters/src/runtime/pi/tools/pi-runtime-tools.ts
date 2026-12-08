@@ -14,6 +14,7 @@ import { FLEET_TOOL_NAMES } from "@stewie/contracts";
 import { batchActions, humanizeToolName, redactSecrets } from "@stewie/core";
 import { MAX_APPROVAL_DETAIL_LENGTH } from "../../../approvals/approval-ask.js";
 import {
+  isInternalAgentToolResult,
   isInternalTermination,
   isTerminatingReplyResult,
   isToolPauseResult,
@@ -715,6 +716,7 @@ function isAgentToolExecutionResult(result: unknown): result is AgentToolExecuti
   if (
     !result ||
     typeof result !== "object" ||
+    !isInternalAgentToolResult(result) ||
     (result as { kind?: unknown }).kind !== "agent_tool_result" ||
     (((result as { terminate?: unknown }).terminate === true || isToolPauseResult(result)) &&
       !isInternalTermination(result)) ||
