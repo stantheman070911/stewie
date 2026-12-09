@@ -30,6 +30,33 @@ const ctx: AdapterContext = {
 const publicResolver = async () => [{ address: "203.0.113.10", family: 4 as const }];
 
 describe("keyless HTTP web provider", () => {
+  it.each([
+    [202, '<form id="challenge-form" action="//duckduckgo.com/anomaly.js"></form>'],
+    [204, null],
+    [200, '<form id="challenge-form" action="//duckduckgo.com/anomaly.js"></form>'],
+  ])(
+    "reports search as unavailable when HTTP %i does not deliver a result page",
+    async (status, html) => {
+      const provider = new KeylessHttpWebProvider({
+        fetch: async () => new Response(html, { status }),
+        resolveHostname: publicResolver,
+      });
+      await expect(provider.search({ query: "example" }, ctx)).rejects.toThrow(
+        "The web search service is unavailable",
+      );
+    },
+  );
+
+  it("returns no hits for a genuine empty results page", async () => {
+    const provider = new KeylessHttpWebProvider({
+      fetch: async () =>
+        new Response(
+          '<div class="result result--no-result">No results for challenge anomaly.</div>',
+        ),
+      resolveHostname: publicResolver,
+    });
+    await expect(provider.search({ query: "challenge anomaly" }, ctx)).resolves.toEqual([]);
+  });
   it.each(["Text/Plain; charset=utf-8", "text/markdown"])(
     "preserves literal %s content through the fetch tool",
     async (contentType) => {
