@@ -446,6 +446,18 @@ function hasRepeatedTopLevelKey(json: string): boolean {
   return false;
 }
 
+/** Runtimes report a failed model run as a reply starting with one of these. */
+const CHECKER_ERROR_REPLY = /^(?:I hit a problem:|Unknown model )/i;
+
+function checkerSecrets(input: LlmAutoReviewOptions) {
+  return secretValuesToRedact({
+    kind: "openai_compatible",
+    baseUrl: input.baseUrl ?? "",
+    apiKey: input.apiKey,
+    headers: input.headers,
+  });
+}
+
 export async function runAutoReviewJudge(
   input: LlmAutoReviewOptions & {
     prompt: string;
@@ -458,7 +470,7 @@ export async function runAutoReviewJudge(
   const signal = input.signal ? AbortSignal.any([input.signal, timeoutSignal]) : timeoutSignal;
   for (let attempt = 0; ; attempt++) {
     let text = "";
-    let failed = false;
+    let failure = "";
     try {
       for await (const event of input.runtime.run(
         {
@@ -504,15 +516,12 @@ export async function runAutoReviewJudge(
         },
       )) {
         if (event.type === "usage" && !event.accounted) await input.onUsage?.(event);
-        if (
-          event.type === "text" &&
-          /^(?:I hit a problem:|Unknown model )/i.test(event.text.trim())
-        ) {
-          failed = true;
+        if (event.type === "text" && CHECKER_ERROR_REPLY.test(event.text.trim())) {
+          failure ||= event.text.trim();
         }
         if (event.type === "done" && event.text) {
           const body = event.text.trim();
-          if (/^(?:I hit a problem:|Unknown model )/i.test(body)) failed = true;
+          if (CHECKER_ERROR_REPLY.test(body)) failure = body;
           else text = body;
         }
       }
@@ -522,12 +531,7 @@ export async function runAutoReviewJudge(
         (input.signal?.aborted === true &&
           (input.signal.reason instanceof DOMException || input.signal.reason instanceof Error) &&
           input.signal.reason.name === "TimeoutError");
-      const secrets = secretValuesToRedact({
-        kind: "openai_compatible",
-        baseUrl: input.baseUrl ?? "",
-        apiKey: input.apiKey,
-        headers: input.headers,
-      });
+      const secrets = checkerSecrets(input);
       const detail = timedOut
         ? timeoutSignal.aborted
           ? `timed out after ${timeoutMs}ms`
@@ -548,7 +552,17 @@ export async function runAutoReviewJudge(
       };
     }
 
-    if (failed || !text) {
+    if (failure) {
+      const secrets = checkerSecrets(input);
+      // biome-ignore lint/suspicious/noConsole: Emit one sanitized checker diagnostic.
+      console.warn(
+        `[auto-review] checker ${redactSecrets(modelLabel, secrets)} replied with an error: ${truncateReviewText(
+          redactSecrets(failure, secrets),
+          200,
+        )}`,
+      );
+    }
+    if (failure || !text) {
       return { decision: "error", model: modelLabel, reason: "Checker returned no decision." };
     }
     const parsed = parseAutoReviewJudgeText(text);
