@@ -41,7 +41,6 @@ import {
   SpaceLimitError,
 } from "@stewie/db";
 import { bestEffort, getLogger } from "@stewie/logging";
-import { markExpectedFailure } from "@stewie/logging/hono";
 import { pageViewerCode } from "@stewie/page-kit/compile";
 import { isPageIcon } from "@stewie/page-kit/icon-names";
 import { checkPageSource, pageAbilities } from "@stewie/page-kit/validate";

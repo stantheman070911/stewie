@@ -982,7 +982,7 @@ describe("secret store write-ahead", () => {
   });
 
   it("writes as before while no queue exists yet", async () => {
-    const { fake, store } = remoteSecretStub();
+    const { store } = remoteSecretStub();
     await store.start();
     try {
       const written = await withSecretWriteAhead(store, () => undefined).put("early", context, {

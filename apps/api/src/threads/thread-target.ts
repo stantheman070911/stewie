@@ -109,24 +109,11 @@ function steersMessageFrom(
 
 type MentionTargetInput = string | { kind: "bot" | "group" | "routine"; id: string };
 
-function splitMentionTargets(mentions: MentionTargetInput[] | undefined) {
-  const botMentionIds = new Set<string>();
-  const groupMentionIds = new Set<string>();
-  const routineMentionIds = new Set<string>();
-  for (const mention of mentions ?? []) {
-    if (typeof mention === "string") {
-      botMentionIds.add(mention);
-      continue;
-    }
-    if (mention.kind === "bot") botMentionIds.add(mention.id);
-    if (mention.kind === "group") groupMentionIds.add(mention.id);
-    if (mention.kind === "routine") routineMentionIds.add(mention.id);
-  }
-  return {
-    botMentionIds: [...botMentionIds],
-    groupMentionIds: [...groupMentionIds],
-    routineMentionIds: [...routineMentionIds],
-  };
+function mentionedBotIds(mentions: MentionTargetInput[] | undefined) {
+  const ids = (mentions ?? []).flatMap((mention) =>
+    typeof mention === "string" ? [mention] : mention.kind === "bot" ? [mention.id] : [],
+  );
+  return [...new Set(ids)];
 }
 
 export function sendRunClientNonce(
@@ -299,7 +286,7 @@ function groupSendTargets(
   const targeting = {
     text: input.text ?? "",
     members: members.map((member) => ({ id: member.botId, name: member.name })),
-    explicitMentions: splitMentionTargets(input.mentions).botMentionIds,
+    explicitMentions: mentionedBotIds(input.mentions),
   };
   const named = mentionedGroupBotIds(targeting).length > 0;
   if (!named && replied && members.some((member) => member.botId === replied)) {
@@ -623,7 +610,6 @@ export async function sendThreadMessage(
         )?.id;
 
       if (target.kind === "bot") {
-        const mentionTargets = splitMentionTargets(input.mentions);
         const { blocks: attachmentBlocks, artifacts } = await resolveSendAttachments(
           { prisma: tx, maxAttachmentsPerMessage: deps.maxAttachmentsPerMessage },
           actor,
@@ -841,7 +827,6 @@ export async function sendThreadMessage(
 
       const members = await lockAndLoadGroupMembers(tx, actor, target);
       const memberBotIds = members.map((member) => member.botId);
-      const mentionTargets = splitMentionTargets(input.mentions);
       let { botIds: targetBotIds, namesNobody } = groupSendTargets(members, input, repliedBotId);
       const { blocks: attachmentBlocks, artifacts } = await resolveGroupSendAttachments(
         { prisma: tx, maxAttachmentsPerMessage: deps.maxAttachmentsPerMessage },

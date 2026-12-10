@@ -1,4 +1,3 @@
-import type { AdapterContext } from "@stewie/adapter-kit";
 import type { BotSecretDestination } from "@stewie/contracts";
 import type { PrismaClient } from "@stewie/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -12,7 +11,6 @@ import {
 import { McpConnector } from "../mcp/mcp-connector.js";
 import type { OAuthMaterial } from "../mcp/mcp-oauth.js";
 import { oauthMaterialSecrets } from "../mcp/mcp-oauth.js";
-import * as remoteMcp from "../mcp/remote-mcp.js";
 import { requestWithBotSecret } from "./bot-secrets.js";
 import { EncryptedSecretStore } from "./secrets.js";
 

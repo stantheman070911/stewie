@@ -121,6 +121,18 @@
       }
     },
     {
+      // Playwright's Locator.innerText() reads rendered text, line breaks included; the rule
+      // targets the DOM property, and textContent() would assert something else.
+      "includes": ["apps/web/e2e/**"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "useDomNodeTextContent": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["packages/ui-web/src/components/ui/**", "packages/ui-web/src/shadcn.css"],
       "linter": {
         "rules": {

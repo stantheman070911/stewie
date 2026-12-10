@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { Id, IsoDate, SandboxKind } from "../ids.js";
+import { Id, SandboxKind } from "../ids.js";
 
 export const ComputerModeSchema = z.enum(["team", "dedicated"]);
 export type ComputerMode = z.infer<typeof ComputerModeSchema>;

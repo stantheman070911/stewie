@@ -5,7 +5,6 @@ import type {
   PaidService,
 } from "@stewie/adapter-kit";
 import { describe, expect, it, vi } from "vitest";
-import { findTools } from "../builtin-tool-bridge.js";
 import {
   catalogEntries,
   executeLazyCatalogControl,

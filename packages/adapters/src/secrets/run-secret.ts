@@ -8,7 +8,7 @@ import {
   SecretAskPurpose,
 } from "@stewie/contracts";
 import { BACKGROUND_HELPER_TRIGGER, isSecretAskBlock } from "@stewie/core";
-import type { PrismaClient, RunSecretWriter } from "@stewie/db";
+import type { RunSecretWriter } from "@stewie/db";
 import { runCodeKind, runLoginKind, runSecretKind, withTransactionRetry } from "@stewie/db";
 import type { ApprovalPausedToolResult } from "../approvals/approval-effect.js";
 import {
