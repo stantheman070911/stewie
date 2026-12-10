@@ -1,5 +1,5 @@
 import { BOT_MEMORY_MAX_BYTES } from "@stewie/contracts";
-import { byteLength, unescapePromptData } from "@stewie/core";
+import { byteLength, REDACTED_MARKER, redactedRanges, unescapePromptData } from "@stewie/core";
 import type { z } from "zod";
 import type { RememberInputSchema } from "../tools/builtin-conversation.tool-definition.js";
 import { withoutSavedDate } from "./memory-expiry.js";
@@ -30,16 +30,18 @@ type EntryRange = { start: number; end: number };
 /**
  * Applies every operation in order, or none: one that fails leaves memory as it was.
  * The size cap is checked on the result only, so one call can make room and add a fact.
+ * Entries an error lists back hide `secrets`.
  */
 export function editMemory(
   existing: string,
   operations: readonly MemoryOperation[],
   maxBytes = BOT_MEMORY_MAX_BYTES,
+  secrets: readonly string[] = [],
 ): MemoryEdit {
   let content = existing;
   const alreadySaved: string[] = [];
   for (const [index, operation] of operations.entries()) {
-    const result = applyOperation(content, operation);
+    const result = applyOperation(content, operation, secrets);
     if ("error" in result) {
       const which = operations.length > 1 ? `Operation ${index + 1}: ` : "";
       return { ...result, error: `${which}${result.error} Nothing was saved.` };
@@ -52,7 +54,7 @@ export function editMemory(
     const over = bytes - maxBytes;
     return {
       error: `Memory is full: this would be ${over} bytes over the ${maxBytes}-byte limit, so nothing was saved. Send one remember call that makes this change and frees at least ${over} bytes by removing what ended or is outdated, merging duplicates, rewriting dated histories as how things now stand, or moving detail to a file, never by abbreviating.`,
-      entries: entriesOf(existing),
+      entries: entriesOf(existing, secrets),
     };
   }
   // A later operation may have removed or replaced the entry an add found.
@@ -66,7 +68,11 @@ export function editMemory(
   return stillSaved.length ? { content, alreadySaved: stillSaved } : { content };
 }
 
-function applyOperation(current: string, operation: MemoryOperation): MemoryEdit {
+function applyOperation(
+  current: string,
+  operation: MemoryOperation,
+  secrets: readonly string[],
+): MemoryEdit {
   // The prompt shows memory escaped, so a model copying from it sends the escaped text.
   const fact = unescapePromptData(operation.content ?? "")
     .trim()
@@ -83,7 +89,7 @@ function applyOperation(current: string, operation: MemoryOperation): MemoryEdit
     .replace(/\r\n/g, "\n");
   if (!target) return { error: `${operation.action} needs old_text.`, entries: [] };
   const lines = current.replace(/\r\n/g, "\n").split("\n");
-  const found = findEntries(lines, target);
+  const found = findEntries(lines, target, secrets);
   if ("error" in found) return found;
   // Copies of one entry state one fact, so all of them change: the first is replaced, the rest go.
   for (const [index, range] of [...found.entries()].reverse()) {
@@ -101,6 +107,7 @@ function applyOperation(current: string, operation: MemoryOperation): MemoryEdit
 function findEntries(
   lines: string[],
   target: string,
+  secrets: readonly string[],
 ): EntryRange[] | { error: string; entries: string[] } {
   const tiers = [
     () => lines.flatMap((line, i) => (line.trim() === target ? [{ start: i, end: i }] : [])),
@@ -124,14 +131,16 @@ function findEntries(
       for (const m of matches) if (m.start > (copies.at(-1)?.end ?? -1)) copies.push(m);
       return copies;
     }
+    const shown = shownLines(lines, secrets);
     return {
       error: "old_text matches more than one entry. Quote more of the one to change.",
-      entries: [...texts],
+      // Copies of one entry can be hidden differently, so each way it is shown is listed.
+      entries: [...new Set(matches.map((m) => shown.slice(m.start, m.end + 1).join("\n")))],
     };
   }
   return {
     error: "No entry matches old_text. Quote the entry as it is written; the closest are listed.",
-    entries: closestEntries(lines, target),
+    entries: closestEntries(lines, target, secrets),
   };
 }
 
@@ -155,10 +164,17 @@ function normalized(text: string): string {
     .trim();
 }
 
-function closestEntries(lines: string[], target: string): string[] {
-  const words = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
+function closestEntries(lines: string[], target: string, secrets: readonly string[]): string[] {
+  const words = (text: string) =>
+    new Set(
+      text
+        .replaceAll(REDACTED_MARKER, " ")
+        .toLowerCase()
+        .match(/[\p{L}\p{N}]+/gu) ?? [],
+    );
   const wanted = words(target);
-  return entriesOf(lines.join("\n"))
+  // Ranked as shown, so a hidden value neither ranks an entry nor hints at itself by the rank.
+  return entriesOf(lines.join("\n"), secrets)
     .map((entry) => ({ entry, score: [...words(entry)].filter((w) => wanted.has(w)).length }))
     .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score)
@@ -166,9 +182,26 @@ function closestEntries(lines: string[], target: string): string[] {
     .map(({ entry }) => entry);
 }
 
-function entriesOf(content: string): string[] {
-  return content
-    .replace(/\r\n/g, "\n")
-    .split("\n")
-    .filter((line) => line.trim());
+function entriesOf(content: string, secrets: readonly string[]): string[] {
+  const lines = content.replace(/\r\n/g, "\n").split("\n");
+  const shown = shownLines(lines, secrets);
+  return shown.filter((_, i) => lines[i]!.trim());
+}
+
+/**
+ * Each line as an error lists it. Protected values are found in the whole text, so a value that
+ * spans lines is hidden on every line it covers, and each line keeps its place.
+ */
+function shownLines(lines: string[], secrets: readonly string[]): string[] {
+  const text = lines.join("\n");
+  // Memory edits drop carriage returns, so a value saved with them is matched without them.
+  const values = secrets.map((secret) => secret.replace(/\r\n/g, "\n"));
+  let shown = "";
+  let offset = 0;
+  for (const [start, end] of redactedRanges(text, values)) {
+    const hidden = text.slice(start, end).split("\n");
+    shown += text.slice(offset, start) + hidden.map((part) => part && REDACTED_MARKER).join("\n");
+    offset = end;
+  }
+  return (shown + text.slice(offset)).split("\n");
 }

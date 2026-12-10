@@ -1,7 +1,11 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { EncryptedSecretStore, InMemoryRealtimeFanout } from "@stewie/adapters";
+import {
+  buildAgentMemoryPrompt,
+  EncryptedSecretStore,
+  InMemoryRealtimeFanout,
+} from "@stewie/adapters";
 import type { AgentImportPlan, Bot, MemoryDocument } from "@stewie/contracts";
 import { resolveEncryptionKey } from "@stewie/core/node/secrets-guard";
 import type { Prisma, PrismaClient } from "@stewie/db";
@@ -334,21 +338,20 @@ describeIntegration("agent import", () => {
     expect(updated("memory/2026-01-05.md")).toBeGreaterThan(updated("memory/2026-01-01.md"));
 
     const { MarkdownMemoryStore } = await import("../../../memory/src/index.ts");
-    const { loadAgentMemoryContext } = await import(
-      "../../../adapters/src/memory/memory-context.ts"
-    );
+    const { loadAgentMemory } = await import("../../../adapters/src/memory/memory-context.ts");
     const owner = await db.bot.findUniqueOrThrow({
       where: { id: bot.id },
       select: { spaceId: true, userId: true },
     });
-    const context = await loadAgentMemoryContext(new MarkdownMemoryStore(db), bot.id, {
+    const memory = await loadAgentMemory(new MarkdownMemoryStore(db), bot.id, {
       operationId: "agent-import-test",
       traceId: "agent-import-test",
       ...owner,
       signal: new AbortController().signal,
     });
-    expect(context).toContain("Curated: Project Alpha ships in May.");
-    expect(context).toContain("Curated: prefers metric units.");
+    const text = buildAgentMemoryPrompt(memory).text;
+    expect(text).toContain("Curated: Project Alpha ships in May.");
+    expect(text).toContain("Curated: prefers metric units.");
   });
 
   it("imports model, MCP servers, routines and opted-in API keys through the existing paths", async () => {

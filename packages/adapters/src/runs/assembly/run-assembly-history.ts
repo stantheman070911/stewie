@@ -1,15 +1,10 @@
-import {
-  botMessageAllowsSilence,
-  redactSecrets,
-  sliceWellFormed,
-  userTurnMessageForRun,
-} from "@stewie/core";
+import { botMessageAllowsSilence, sliceWellFormed, userTurnMessageForRun } from "@stewie/core";
 import {
   isPartialReplyClientNonce,
   loadCurrentRunImageMessages,
   storedMessageBlocks,
 } from "@stewie/db";
-import { loadAgentMemoryContext } from "../../memory/memory-context.js";
+import { loadAgentMemory } from "../../memory/memory-context.js";
 import { latestEndedDate } from "../../memory/memory-expiry.js";
 import { PARTIAL_REPLY_NOTE } from "../../runtime/automated-messages.prompt.js";
 import {
@@ -256,16 +251,18 @@ export async function loadTurnContext(
       ? `Update from ${peerMessage.fromBotName}: ${peerMessage.text}`
       : DELEGATED_EMPTY_NOTICE
     : undefined;
-  const [discovered, currentTurnImages, memoryContext, scratchpadContext, ticketContext] =
+  const [discovered, currentTurnImages, memoryDocuments, scratchpadContext, ticketContext] =
     await Promise.all([
       discoveredPromise,
       loadCurrentTurnImages(deps, turnBlocks, context),
       savedContextHidden
-        ? Promise.resolve("")
-        : loadAgentMemoryContext(deps.memory, bot.id, context, {
-            today: latestEndedDate(deps.now?.() ?? new Date()),
-            hide: (content) => redactSecrets(content, hold.secrets),
-          }),
+        ? Promise.resolve([])
+        : loadAgentMemory(
+            deps.memory,
+            bot.id,
+            context,
+            latestEndedDate(deps.now?.() ?? new Date()),
+          ),
       savedContextHidden
         ? Promise.resolve("")
         : loadAgentScratchpadContext(deps, {
@@ -293,7 +290,7 @@ export async function loadTurnContext(
     emptyResponseText,
     discovered,
     currentTurnImages,
-    memoryContext,
+    memoryDocuments,
     scratchpadContext,
     ticketContext,
   };

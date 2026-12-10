@@ -17,7 +17,6 @@ const databaseUrl = process.env.DATABASE_URL;
 const describePostgres = process.env.VERIFY_DATABASE && databaseUrl ? describe : describe.skip;
 
 describePostgres("new bot avatars (PostgreSQL)", () => {
-  // A prefix no other test file uses, so parallel files never share this account.
   let prisma: PrismaClient;
   let close: () => Promise<void>;
   let owner: { userId: string; spaceId: string };

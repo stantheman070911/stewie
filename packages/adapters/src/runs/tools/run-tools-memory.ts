@@ -124,9 +124,9 @@ export const memoryTools: ToolHandlers = {
         snapshot = await read(MEMORY_INDEX_PATH);
       const existing = snapshot.documents[0];
       const path = existing?.path ?? MEMORY_INDEX_PATH;
-      const edit = editMemory(existing?.content ?? "", operations);
       // An error lists memory entries back, so it hides protected values as the prompt does.
-      if ("error" in edit) return call.finish(redactConnectorPayload(edit, ctx.secrets));
+      const edit = editMemory(existing?.content ?? "", operations, undefined, ctx.secrets);
+      if ("error" in edit) return call.finish(edit);
       const { content, alreadySaved } = edit;
       // Without this, a model reads the unchanged add as a new copy and deletes the original.
       const result = alreadySaved

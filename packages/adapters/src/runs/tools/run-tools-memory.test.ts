@@ -114,6 +114,25 @@ describe("remembering in another private memory document", () => {
     expect(error).not.toContain("9f3K2pQ7xY8wZ");
   });
 
+  it("hides every line of a protected value that spans lines in the entries it lists", async () => {
+    const { result } = remember(
+      { operations: [{ action: "remove", old_text: "Building access: gate 9999, porter" }] },
+      [
+        {
+          path: "MEMORY.md",
+          content: "- Building access: gate 7731\r\nalarm heron, ask the porter\r\n",
+          revision: 1,
+        },
+      ],
+      ["7731\r\nalarm heron"],
+    );
+    const error = JSON.stringify(await result);
+    expect(error).toContain("- Building access: gate [redacted]");
+    expect(error).toContain("[redacted], ask the porter");
+    expect(error).not.toContain("7731");
+    expect(error).not.toContain("heron");
+  });
+
   it("edits one entry and leaves the rest of the document", async () => {
     const { memory, result } = remember(
       {

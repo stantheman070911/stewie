@@ -1,7 +1,7 @@
 import type { AdapterContext, MemorySnapshot, MemoryStore } from "@stewie/adapter-kit";
 import { redactSecrets } from "@stewie/core";
 import { describe, expect, it, vi } from "vitest";
-import { loadAgentMemoryContext } from "./memory-context.js";
+import { loadAgentMemory } from "./memory-context.js";
 import { AGENT_MEMORY_MAX_BYTES, buildAgentMemoryPrompt } from "./memory-context.prompt.js";
 
 const context: AdapterContext = {
@@ -26,7 +26,7 @@ describe("agent memory context", () => {
       ),
     );
 
-    const result = await loadAgentMemoryContext(storeWith(read), "bot-1", context);
+    const result = await rendered(storeWith(read));
 
     expect(read).toHaveBeenCalledTimes(2);
     expect(read).toHaveBeenCalledWith({ scope: "bot", botId: "bot-1" }, context);
@@ -48,7 +48,7 @@ describe("agent memory context", () => {
       ),
     );
 
-    const result = await loadAgentMemoryContext(storeWith(read), "bot-1", context);
+    const result = await rendered(storeWith(read));
 
     expect(read).toHaveBeenCalledWith({ scope: "bot", botId: "bot-1" }, context);
     expect(result).toContain("my private fact");
@@ -72,9 +72,7 @@ describe("agent memory context", () => {
       ),
     );
 
-    const result = await loadAgentMemoryContext(storeWith(read), "bot-1", context, {
-      maxBytes: 300,
-    });
+    const result = await rendered(storeWith(read), { maxBytes: 300 });
 
     expect(Buffer.byteLength(result ?? "", "utf8")).toBeLessThanOrEqual(300);
     expect(result).toContain("## Your memory: new.md");
@@ -105,7 +103,7 @@ describe("agent memory context", () => {
       ),
     );
 
-    const result = await loadAgentMemoryContext(storeWith(read), "bot-1", context);
+    const result = await rendered(storeWith(read));
 
     expect(Buffer.byteLength(result ?? "", "utf8")).toBeLessThanOrEqual(32 * 1024);
     expect(result).toContain("## Your memory: MEMORY.md");
@@ -141,7 +139,7 @@ describe("agent memory context", () => {
     );
     const store = storeWith(read);
 
-    const result = await loadAgentMemoryContext(store, "bot-1", context, { today: "2026-03-20" });
+    const result = await rendered(store, { today: "2026-03-20" });
 
     expect(result).not.toContain("flat 3");
     expect(result).not.toContain("Old rule");
@@ -190,7 +188,7 @@ describe("agent memory context", () => {
     );
     const store = storeWith(read);
 
-    const result = await loadAgentMemoryContext(store, "bot-1", context, { today: "2026-03-20" });
+    const result = await rendered(store, { today: "2026-03-20" });
 
     expect(result).toContain("Invoices go to Dana.");
     expect(result).not.toContain("No client sends");
@@ -220,11 +218,14 @@ describe("agent memory context", () => {
   it("omits the memory block when neither scope has documents", async () => {
     const read = vi.fn(async () => snapshot([]));
 
-    await expect(
-      loadAgentMemoryContext(storeWith(read), "bot-1", context),
-    ).resolves.toBeUndefined();
+    await expect(rendered(storeWith(read))).resolves.toBeUndefined();
   });
 });
+
+async function rendered(store: MemoryStore, options: { today?: string; maxBytes?: number } = {}) {
+  const documents = await loadAgentMemory(store, "bot-1", context, options.today);
+  return buildAgentMemoryPrompt(documents, options.maxBytes).text;
+}
 
 function document(id: string, path: string, content: string, revision: number, updatedAt: string) {
   return { id, path, content, revision, updatedAt };

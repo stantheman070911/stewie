@@ -2,22 +2,20 @@ import type { AdapterContext, MemorySnapshot, MemoryStore } from "@stewie/adapte
 import { MEMORY_ARCHIVE_PATH } from "@stewie/contracts";
 import { bestEffort } from "@stewie/logging";
 import type { MemoryPromptDocument } from "./memory-context.prompt.js";
-import { AGENT_MEMORY_MAX_BYTES, buildAgentMemoryPrompt } from "./memory-context.prompt.js";
 import { splitEndedEntries } from "./memory-expiry.js";
 import { appendMemoryFact } from "./memory-tools.js";
 
 /**
- * Renders the bot's and the Space's memory for a run, first moving entries whose end date has
- * passed to each one's archive.
+ * Reads the bot's and the Space's memory for a run's prompt, first moving entries whose end date
+ * has passed to each one's archive. The run renders it once it knows every value it must hide.
  */
-export async function loadAgentMemoryContext(
+export async function loadAgentMemory(
   memory: MemoryStore,
   botId: string,
   context: AdapterContext,
-  options: { today?: string; maxBytes?: number; hide?: (content: string) => string } = {},
-): Promise<string | undefined> {
+  today?: string,
+): Promise<MemoryPromptDocument[]> {
   const stored = await readStoredMemory(memory, botId, context);
-  const { today } = options;
   if (today) {
     await Promise.all([
       bestEffort(
@@ -30,11 +28,7 @@ export async function loadAgentMemoryContext(
       ),
     ]);
   }
-  return buildAgentMemoryPrompt(
-    promptDocuments(stored, options.today),
-    options.maxBytes ?? AGENT_MEMORY_MAX_BYTES,
-    options.hide,
-  ).text;
+  return promptDocuments(stored, today);
 }
 
 /**

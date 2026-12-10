@@ -3,6 +3,7 @@ import { modelRoleConnectionId } from "@stewie/contracts";
 import { BACKGROUND_HELPER_TRIGGER, redactSecrets } from "@stewie/core";
 import { isDatabaseUnavailable, recordUsage } from "@stewie/db";
 import { bestEffort, getLogger } from "@stewie/logging";
+import { buildAgentMemoryPrompt } from "../../memory/memory-context.prompt.js";
 import { isStrategicInitiativeRun } from "../../routines/strategic-initiative.js";
 import { personSpeaker } from "../../runtime/context/history-speakers.js";
 import { backgroundHelpersAllowed, HELPER_RUN_LIMITS } from "../../tasks/background-helpers.js";
@@ -119,7 +120,7 @@ function modelTurnRequest(
     currentTurnMessage,
     emptyResponseText,
     groupReplyOptional,
-    memoryContext,
+    memoryDocuments,
     scratchpadContext,
     ticketContext,
     turnBlocks,
@@ -167,6 +168,11 @@ function modelTurnRequest(
   // The scripted runtime interprets the prompt as fixture commands.
   const currentTurnDataInPrompt =
     !scripted && (run.trigger === "user" || run.trigger === "follow_up");
+  // Each document is hidden whole before the block escapes or cuts it; the pass over the block
+  // covers what the block adds around them.
+  const memoryContext = buildAgentMemoryPrompt(memoryDocuments, undefined, (content) =>
+    redactSecrets(content, runSecrets),
+  ).text;
   const redactedMemoryContext = memoryContext
     ? redactSecrets(memoryContext, runSecrets)
     : undefined;

@@ -46,6 +46,8 @@ async function runAfterFill(
     /** Another bot of the same owner runs on their Team Computer, reading a real vault. */
     teamVault?: ReturnType<typeof fakeDatabase>;
     printed?: string[];
+    deploymentKey?: string;
+    memory?: string;
   } = {},
 ) {
   const run = {
@@ -117,7 +119,9 @@ async function runAfterFill(
     ...(options.printed ?? []),
   ].join("\n");
   const toolResults: unknown[] = [];
+  const requests: unknown[] = [];
   const runtimeRun = vi.fn(async function* (request: { executeTool?: ExecuteTool }) {
+    requests.push(request);
     for (const [index, call] of toolCalls.entries()) {
       toolResults.push(await request.executeTool?.(call.name, call.args, `exec-${index}`));
     }
@@ -264,12 +268,19 @@ async function runAfterFill(
   };
   const executor = createRunExecutor({
     prisma: withEmptyModels(prisma),
-    deploymentModelKey: "fake-deployment-key",
+    deploymentModelKey: options.deploymentKey ?? "fake-deployment-key",
     runtime: { describe: () => ({ capabilities: { scripted: false } }), run: runtimeRun },
     sandbox,
     secretStore,
     home: { commit: vi.fn(async () => "fixture-revision") },
-    memory: { read: async () => ({ documents: [] }) },
+    memory: {
+      read: async ({ scope }: { scope: string }) => ({
+        documents:
+          options.memory && scope === "bot"
+            ? [{ id: "memory-1", path: "MEMORY.md", content: options.memory, revision: 1 }]
+            : [],
+      }),
+    },
     artifacts: { get: vi.fn() },
     events,
     jobs: { enqueue: vi.fn(async () => undefined) },
@@ -280,7 +291,7 @@ async function runAfterFill(
   await executor.continueRun(run.id, "worker-1");
   const loginLoads = load.mock.calls.filter(([, recordId]) => recordId === "login-1").length;
   const published = JSON.stringify([events.append.mock.calls, events.finalizeRun.mock.calls]);
-  return { toolResults, loginLoads, published };
+  return { toolResults, loginLoads, published, requests };
 }
 
 afterEach(() => {
@@ -327,6 +338,18 @@ describe("command variables in a later run", () => {
         metadata: { tool: "shell", scope: "space", name: "cli-token", kind: "command" },
       }),
     ]);
+  });
+});
+
+describe("durable memory in a run", () => {
+  it("hides the run's model key in memory before escaping can change how it reads", async () => {
+    const { requests } = await runAfterFill([], {
+      deploymentKey: "fake<deployment-key",
+      memory: "Model key: fake<deployment-key\n",
+    });
+    const text = JSON.stringify(requests);
+    expect(text).toContain("Model key: [redacted]");
+    expect(text).not.toContain("fake&lt;deployment-key");
   });
 });
 
