@@ -41,6 +41,7 @@ import { speaker } from "../../lib/calls/tts";
 import { useSpaceQueries } from "../../lib/query/query";
 import { useBoundSpaceId, useSpaceRpc } from "../../lib/query/space-rpc";
 import { errorText } from "../../lib/query/user-error";
+import { isComposingKey } from "../shell/shell-shortcuts";
 
 export function VoiceSettingsOverlay({
   onClose,
@@ -627,7 +628,7 @@ export function VoiceSettingsOverlay({
                             if (next && next !== credential?.voiceId) void chooseVoice(next);
                           }}
                           onKeyDown={(event) => {
-                            if (event.key !== "Enter") return;
+                            if (event.key !== "Enter" || isComposingKey(event.nativeEvent)) return;
                             event.preventDefault();
                             event.currentTarget.blur();
                           }}
