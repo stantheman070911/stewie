@@ -3,7 +3,8 @@ import type { AgentRunRequest, ConnectorTool } from "@stewie/adapter-kit";
 import { deferred } from "@stewie/core/test-async";
 import { describe, expect, it, vi } from "vitest";
 import type { ToolHost } from "./pi-runtime-tools.js";
-import { releaseToolCallBudget, toAgentTools, toolCallBudgetFor } from "./pi-runtime-tools.js";
+import { toAgentTools } from "./pi-runtime-tools.js";
+import { releaseToolCallBudget, toolCallBudgetFor } from "./pi-tool-call-budget.js";
 
 const connector: ConnectorTool = {
   name: "get_comments",

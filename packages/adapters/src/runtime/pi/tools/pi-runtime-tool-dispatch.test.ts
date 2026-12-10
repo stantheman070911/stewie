@@ -530,7 +530,7 @@ import { CATALOG_EXECUTE, lazyCatalogTools } from "../../../tools/lazy-tool-cata
 import { MISSING_TOOL_FINAL_RESPONSE_ERROR, PiAgentRuntime } from "../pi-runtime.js";
 import { providerFailureText } from "../pi-runtime-errors.js";
 import { TOOL_RESULT_TEXT_LIMIT } from "../pi-runtime-limits.js";
-import { maxToolCallsPerTurn } from "./pi-runtime-tools.js";
+import { maxToolCallsPerTurn } from "./pi-tool-call-budget.js";
 
 const TERMINATING_REPLY =
   "I can't change that here. Make the change in Settings, or ask me again in a fresh chat.";

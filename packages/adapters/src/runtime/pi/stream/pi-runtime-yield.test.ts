@@ -38,7 +38,7 @@ vi.mock("../models/pi-openai-compatible-provider.js", () => ({
 }));
 
 import { PiAgentRuntime } from "../pi-runtime.js";
-import { releaseToolCallBudget } from "../tools/pi-runtime-tools.js";
+import { releaseToolCallBudget } from "../tools/pi-tool-call-budget.js";
 
 /**
  * Each model call answers with the next step: a call to list_files at `path`, a question for

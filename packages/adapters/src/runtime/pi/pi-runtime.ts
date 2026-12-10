@@ -115,20 +115,23 @@ import {
   computerTransitionTool,
   restoreComputerModels,
 } from "./tools/pi-runtime-computer-mode.js";
-import type { ToolCallBudget, ToolHost } from "./tools/pi-runtime-tools.js";
+import type { ToolHost } from "./tools/pi-runtime-tools.js";
 import {
   agentToolDefinitions,
   createQueue,
   describeToolActivity,
-  maxToolCallsPerTurn,
   redactAskUserDetailInMessage,
-  releaseToolCallBudget,
   toAgentTools,
+} from "./tools/pi-runtime-tools.js";
+import type { ToolCallBudget } from "./tools/pi-tool-call-budget.js";
+import {
+  maxToolCallsPerTurn,
+  releaseToolCallBudget,
   toolCallBudgetExceededMessage,
   toolCallBudgetFor,
   toolCallBudgetWarningFor,
   WRAP_UP_STOPPED_NOTE,
-} from "./tools/pi-runtime-tools.js";
+} from "./tools/pi-tool-call-budget.js";
 import { withPiTelemetry } from "./usage/pi-telemetry.js";
 import { observedPiStream } from "./usage/pi-usage.js";
 

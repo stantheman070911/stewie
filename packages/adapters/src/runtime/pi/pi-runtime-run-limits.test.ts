@@ -6,7 +6,7 @@ import { WRAP_UP_PROMPT } from "../../runs/assembly/continuation.prompt.js";
 import { HELPER_RUN_LIMITS } from "../../tasks/background-helpers.js";
 import { estimateContextTokens } from "../context/context-selection.js";
 import { PiAgentRuntime } from "./pi-runtime.js";
-import { WRAP_UP_STOPPED_NOTE } from "./tools/pi-runtime-tools.js";
+import { WRAP_UP_STOPPED_NOTE } from "./tools/pi-tool-call-budget.js";
 
 function chunk(delta: Record<string, unknown>, finishReason: string) {
   return `data: ${JSON.stringify({

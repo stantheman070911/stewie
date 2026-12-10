@@ -29,7 +29,7 @@ import {
   terminatingToolResult,
 } from "../../../approvals/approval-effect.js";
 import { PiAgentRuntime } from "../pi-runtime.js";
-import { toolCallBudgetExceededMessage } from "../tools/pi-runtime-tools.js";
+import { toolCallBudgetExceededMessage } from "../tools/pi-tool-call-budget.js";
 
 const TERMINATING_REPLY =
   "I can't change that here. Make the change in Settings, or ask me again in a fresh chat.";
