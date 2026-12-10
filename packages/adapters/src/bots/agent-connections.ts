@@ -16,11 +16,11 @@ import {
   runAsSystem,
   THREAD_LOCK_TRANSACTION_OPTIONS,
 } from "@stewie/db";
-import { currentBotMessageHop } from "../messaging/bot-messages.js";
 import type { MessagingDelivery } from "../messaging/messaging-delivery.js";
 import { runLeaseFor } from "../runs/assembly/run-messages.js";
 import type { ExecutorDeps } from "../runs/executor/executor-deps.js";
 import { wakeRun } from "../runs/wakeups/wake-run.js";
+import { currentBotMessageHop } from "./bot-messages.js";
 
 export interface AgentConnectionDeps {
   prisma: PrismaClient;

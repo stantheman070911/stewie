@@ -14,8 +14,8 @@ import { ATTACHMENT_MAX_COUNT } from "@stewie/contracts";
 import type { Prisma, PrismaClient } from "@stewie/db";
 import { isUniqueViolation } from "@stewie/db";
 import { getLogger } from "@stewie/logging";
-import type { InboundAttachmentStore } from "./inbound-attachments.js";
-import { storeInboundAttachments } from "./inbound-attachments.js";
+import type { InboundAttachmentStore } from "../inbound/inbound-attachments.js";
+import { storeInboundAttachments } from "../inbound/inbound-attachments.js";
 import type { MessagingReceipts } from "./messaging-receipts.js";
 
 export interface TeamChatBridgeDeps {

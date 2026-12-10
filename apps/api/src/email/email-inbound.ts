@@ -17,10 +17,7 @@ import {
 import { getLogger } from "@stewie/logging";
 import type { Hono } from "hono";
 import { cancelBody, readBoundedBytes } from "../http/http-body.js";
-import {
-  formatRoutineEmailPrompt,
-  ownerEmailPrompt,
-} from "../messaging/inbound-delivery.prompt.js";
+import { formatRoutineEmailPrompt, ownerEmailPrompt } from "../inbound/inbound-delivery.prompt.js";
 import type { WebhookDeps } from "../webhooks/webhook-inbound.js";
 import { deliverWebhookEvent } from "../webhooks/webhook-inbound.js";
 

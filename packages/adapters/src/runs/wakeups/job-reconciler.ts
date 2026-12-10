@@ -6,9 +6,9 @@ import type { DatabaseOutage, Pool, PrismaClient, ThreadEvents } from "@stewie/d
 import { databaseOutage, reconcileComputerRuns, storedMessageBlocks } from "@stewie/db";
 import { getLogger } from "@stewie/logging";
 import type { PoolClient } from "pg";
+import { returnBotMessageOutcome } from "../../bots/bot-messages.js";
 import { reconcileCallRequests } from "../../calls/call-request.js";
 import { scheduleComputerControlExpiry } from "../../computers/screens/computer-control.js";
-import { returnBotMessageOutcome } from "../../messaging/bot-messages.js";
 import { returnHelperOutcome } from "../../tasks/background-helpers.js";
 import { messageBlocksText } from "../assembly/run-replies.prompt.js";
 import { findRunRecoveryBlockers } from "../lifecycle/run-recovery.js";

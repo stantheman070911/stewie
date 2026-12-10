@@ -1,7 +1,7 @@
 import { humanizeToolName, isBackgroundRunTrigger } from "@stewie/core";
 import { getLogger } from "@stewie/logging";
 import { isToolPauseResult } from "../../approvals/approval-effect.js";
-import { returnBotMessageOutcome } from "../../messaging/bot-messages.js";
+import { returnBotMessageOutcome } from "../../bots/bot-messages.js";
 import { clearRoutineBackoff } from "../../routines/routine-backoff.js";
 import { connectorStepNames } from "../../runtime/pi/tools/pi-runtime-tools.js";
 import type { RunContext } from "../assembly/run-context.js";

@@ -1,5 +1,5 @@
 import type { MessageBlock } from "@stewie/contracts";
-import { stripDirectionalControls } from "../messages/text-safety.js";
+import { sanitizeMessagingLabel } from "../messages/text-safety.js";
 
 /** Instruction-stack note for bots whose owner has a messaging identity. */
 export function messagingDmSurfaceNote(): string {
@@ -25,14 +25,6 @@ export function messagingChannelPrivacyBlock(): string {
   ].join("\n");
 }
 
-/** Privacy rules for a shared chat when the message is from someone other than the owner. */
-export function nonOwnerChatPrivacyBlock(): string {
-  return [
-    "This message is from someone other than your owner, in a shared chat.",
-    "Never reveal or share the owner's personal information, memory contents, scratchpad, or private conversations.",
-  ].join("\n");
-}
-
 export function messagingChannelId(sourceBlocks: MessageBlock[] | undefined): string | undefined {
   return sourceBlocks?.find((block) => block.kind === "channel_message")?.channelId;
 }
@@ -43,19 +35,6 @@ export function isMessagingChannelRun(
   sourceBlocks: MessageBlock[] | undefined,
 ): boolean {
   return trigger === "messaging" && Boolean(messagingChannelId(sourceBlocks));
-}
-
-/**
- * Group names and owner names are attacker-controlled text interpolated
- * into prompts and DMs; strip framing characters and directional controls
- * before they get near one.
- */
-export function sanitizeMessagingLabel(value: string): string {
-  return stripDirectionalControls(value)
-    .replace(/[\r\n"[\]]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 64);
 }
 
 const AMBIENT_CONTEXT_MESSAGE_CHARS = 2_000;

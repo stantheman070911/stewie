@@ -8,8 +8,8 @@ import {
   withoutLastToolStepNotes,
 } from "@stewie/core";
 import { getLogger } from "@stewie/logging";
+import { returnBotMessageOutcome } from "../../bots/bot-messages.js";
 import { resolveBotWorkspacePath } from "../../computers/screens/computer-support.js";
-import { returnBotMessageOutcome } from "../../messaging/bot-messages.js";
 import { clearRoutineBackoff } from "../../routines/routine-backoff.js";
 import { deleteSpentRoutine } from "../../routines/routine-end.js";
 import { isStrategicInitiativeRun } from "../../routines/strategic-initiative.js";

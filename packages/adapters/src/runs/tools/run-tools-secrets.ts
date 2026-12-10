@@ -8,7 +8,7 @@ import {
   settleUncertainEffect,
   uncertainEffectResult,
 } from "../../approvals/approval-effect.js";
-import { reportBotMessageWait } from "../../messaging/bot-messages.js";
+import { reportBotMessageWait } from "../../bots/bot-messages.js";
 import {
   allowPrivateHttpSecretOrigins,
   botSecretToolView,

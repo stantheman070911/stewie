@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestOwner } from "../account/test-owner.test-support.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { asSystem, runAsSystem, runAsTenant } from "../database/row-security.js";
 import { BotSectionNameConflictError, IsolationError } from "../database/scope.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import { createGroupRepos } from "../spaces/groups.js";
 import { createRepos } from "./bot-repository.js";
 
@@ -11,10 +11,7 @@ const databaseUrl = process.env.DATABASE_URL;
 const describePostgres = process.env.VERIFY_DATABASE && databaseUrl ? describe : describe.skip;
 
 describePostgres("deleteBotSection (PostgreSQL)", () => {
-  const provider = "sendblue";
   const stamp = String(Date.now()).slice(-7);
-  const ownerAddress = `+1555${stamp}`;
-  const strangerAddress = `+1556${stamp}`;
   const neighborId = `section-neighbor-${stamp}`;
   let prisma: PrismaClient;
   let close: () => Promise<void>;
@@ -43,12 +40,8 @@ describePostgres("deleteBotSection (PostgreSQL)", () => {
       await db.pool.end();
     };
     const system = asSystem(prisma);
-    owner = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider, address: ownerAddress }),
-    );
-    stranger = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider, address: strangerAddress }),
-    );
+    owner = await runAsSystem("test fixture", () => createTestOwner(prisma));
+    stranger = await runAsSystem("test fixture", () => createTestOwner(prisma));
     await system.user.create({
       data: {
         id: neighborId,
@@ -62,9 +55,6 @@ describePostgres("deleteBotSection (PostgreSQL)", () => {
   afterAll(async () => {
     if (prisma) {
       const system = asSystem(prisma, "test fixture cleanup");
-      await system.messagingIdentity.deleteMany({
-        where: { provider, address: { in: [ownerAddress, strangerAddress] } },
-      });
       const spaceIds = [owner?.spaceId, stranger?.spaceId].filter(Boolean) as string[];
       const userIds = [owner?.userId, stranger?.userId, neighborId].filter(Boolean) as string[];
       await system.organization.deleteMany({ where: { id: { in: spaceIds } } });

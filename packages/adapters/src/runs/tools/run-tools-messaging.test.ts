@@ -37,7 +37,7 @@ const mocks = vi.hoisted(() => ({
     },
   })),
 }));
-vi.mock(import("../../messaging/bot-messages.js"), async (importOriginal) => ({
+vi.mock(import("../../bots/bot-messages.js"), async (importOriginal) => ({
   ...(await importOriginal()),
   messageBot: mocks.messageBot,
 }));

@@ -6,7 +6,7 @@ import {
 } from "@stewie/db";
 import { loadAgentMemoryContext } from "../../memory/memory-context.js";
 import { latestEndedDate } from "../../memory/memory-expiry.js";
-import { PARTIAL_REPLY_NOTE } from "../../messaging/automated-messages.prompt.js";
+import { PARTIAL_REPLY_NOTE } from "../../runtime/automated-messages.prompt.js";
 import {
   LEGACY_HISTORY_WINDOW_SIZE,
   selectCompactedHistory,

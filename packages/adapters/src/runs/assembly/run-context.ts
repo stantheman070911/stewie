@@ -33,10 +33,10 @@ import {
   approvedEffectOccurrence,
 } from "../../approvals/approval-effect.js";
 import { appendOutsideText } from "../../approvals/review-target-sources.js";
+import type { loadBotMessageContext } from "../../bots/bot-messages.js";
 import type { ComputerExecutionLease } from "../../computers/computer-lifecycle.js";
 import type { UnchangedVisualStreak } from "../../computers/screens/computer-tools.js";
 import type { RunMediaSources } from "../../media/media-sources.js";
-import type { loadBotMessageContext } from "../../messaging/bot-messages.js";
 import { namedAgentTools } from "../../runtime/pi/tools/pi-runtime-tools.js";
 import type { inferScript } from "../../runtime/scripted-runtime.js";
 import type { VaultItemUse } from "../../secrets/bot-secrets.js";

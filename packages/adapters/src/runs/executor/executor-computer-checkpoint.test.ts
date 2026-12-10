@@ -122,7 +122,7 @@ vi.mock("../../computers/computer-lifecycle.js", async (importOriginal) => ({
 
 // Delivery is idempotent per effect key, like the recipient's (threadId, clientNonce) row.
 const delivered = vi.hoisted(() => new Map<string, string>());
-vi.mock("../../messaging/bot-messages.js", async (importOriginal) => ({
+vi.mock("../../bots/bot-messages.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   messageBot: async (
     _deps: unknown,

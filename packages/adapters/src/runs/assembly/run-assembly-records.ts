@@ -8,6 +8,7 @@ import {
   teamChatRunFromOwner,
 } from "@stewie/db";
 import { bestEffort } from "@stewie/logging";
+import { loadBotMessageContext } from "../../bots/bot-messages.js";
 import { screenLeaseIdForRun } from "../../computers/computer-lifecycle.js";
 import {
   computerCheckpointResolver,
@@ -15,7 +16,6 @@ import {
   PINNED_COMPUTER_MODEL_LOST_RUN_ERROR,
 } from "../../computers/computer-model-settings.js";
 import { formatAgentEnvironmentInstruction } from "../../computers/sandbox/agent-environment.prompt.js";
-import { loadBotMessageContext } from "../../messaging/bot-messages.js";
 import { resolveMemberMainModel } from "../../models/model-roles.js";
 import {
   findConnectedModelCredential,

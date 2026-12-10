@@ -1,7 +1,7 @@
 import { deferred } from "@stewie/core/test-async";
 import { Hono } from "hono";
 import { describe, expect, it, vi } from "vitest";
-import type { InboundAttachmentStore } from "./inbound-attachments.js";
+import type { InboundAttachmentStore } from "../inbound/inbound-attachments.js";
 import { DOWNLOAD_BUDGET_FILES } from "./intake/limits.js";
 import { createInboundAttachmentStores, startMessagingRuntime } from "./messaging-runtime.js";
 

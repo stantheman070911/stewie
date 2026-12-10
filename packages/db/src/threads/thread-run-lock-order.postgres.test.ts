@@ -2,10 +2,10 @@ import { TAKEOVER_COMPUTER_PENDING_STATE } from "@stewie/core";
 import { deferred } from "@stewie/core/test-async";
 import type { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestOwner } from "../account/test-owner.test-support.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb, Prisma } from "../database/client.js";
 import { asSystem, runAsSystem, runAsTenant } from "../database/row-security.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import { clearThread } from "./events.js";
 import { answerTakeoverRequest } from "./thread-takeover.js";
 
@@ -58,7 +58,7 @@ describePostgres("thread row before run rows for clear and control release (Post
       }
     };
     ({ userId, spaceId, botId, threadId } = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider: "sendblue", address }),
+      createTestOwner(prisma),
     ));
     provisioned = true;
   });
@@ -66,7 +66,6 @@ describePostgres("thread row before run rows for clear and control release (Post
   afterAll(async () => {
     try {
       if (prisma && provisioned) {
-        await system.messagingIdentity.deleteMany({ where: { provider: "sendblue", address } });
         await system.organization.deleteMany({ where: { id: spaceId } });
         await system.user.deleteMany({ where: { id: userId } });
       }

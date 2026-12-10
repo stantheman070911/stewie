@@ -10,3 +10,16 @@ const DIRECTIONAL_CONTROLS = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;
 export function stripDirectionalControls(value: string): string {
   return value.replace(DIRECTIONAL_CONTROLS, "");
 }
+
+/**
+ * Group names and owner names are attacker-controlled text interpolated
+ * into prompts and DMs; strip framing characters and directional controls
+ * before they get near one.
+ */
+export function sanitizeMessagingLabel(value: string): string {
+  return stripDirectionalControls(value)
+    .replace(/[\r\n"[\]]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 64);
+}

@@ -26,6 +26,7 @@ import {
 } from "@stewie/db";
 import { bestEffort, getLogger } from "@stewie/logging";
 import { sanitizedError } from "@stewie/logging/monitoring";
+import { returnBotMessageOutcome } from "../../bots/bot-messages.js";
 import { sleepDeferReason } from "../../computers/computer-idle.js";
 import type { ComputerExecutionLease } from "../../computers/computer-lifecycle.js";
 import {
@@ -33,7 +34,6 @@ import {
   releaseComputerExecutionLease,
 } from "../../computers/computer-lifecycle.js";
 import { withComputerScreenAvailability } from "../../computers/screens/computer-screens.js";
-import { returnBotMessageOutcome } from "../../messaging/bot-messages.js";
 import { VaultKeyUnavailableError } from "../../secrets/bot-secrets.js";
 import { returnHelperOutcome } from "../../tasks/background-helpers.js";
 import {

@@ -167,3 +167,11 @@ export function buildBotMessageWakePrompt(args: {
 export function botMessageWaitingText(ask: string): string {
   return `Paused until the user responds in my chat: ${ask}`;
 }
+
+/** Privacy rules for a shared chat when the message is from someone other than the owner. */
+export function nonOwnerChatPrivacyBlock(): string {
+  return [
+    "This message is from someone other than your owner, in a shared chat.",
+    "Never reveal or share the owner's personal information, memory contents, scratchpad, or private conversations.",
+  ].join("\n");
+}

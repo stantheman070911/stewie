@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestOwner } from "../account/test-owner.test-support.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { asSystem, runAsSystem } from "../database/row-security.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import { sendUserMessage } from "../threads/events.js";
 import { pruneChatHistory } from "./history-retention.js";
 
@@ -23,7 +23,6 @@ describePostgres("chat history retention (PostgreSQL)", () => {
   let spaceId: string;
   let botId: string;
   let threadId: string;
-  const address = `+1555${Math.floor(Math.random() * 9_000_000 + 1_000_000)}`;
 
   /** Messages 0..ages.length-1, each created that many days ago, and a stored summary. */
   async function seed(ages: number[], cursor: number | null) {
@@ -89,7 +88,7 @@ describePostgres("chat history retention (PostgreSQL)", () => {
       await db.pool.end();
     };
     ({ userId, spaceId, botId, threadId } = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(db.prisma, { provider: "sendblue", address }),
+      createTestOwner(db.prisma),
     ));
     provisioned = true;
   });
@@ -97,7 +96,6 @@ describePostgres("chat history retention (PostgreSQL)", () => {
   afterAll(async () => {
     try {
       if (system && provisioned) {
-        await system.messagingIdentity.deleteMany({ where: { provider: "sendblue", address } });
         await system.organization.deleteMany({ where: { id: spaceId } });
         await system.user.deleteMany({ where: { id: userId } });
       }

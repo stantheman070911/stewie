@@ -1,7 +1,7 @@
 import { setImmediate } from "node:timers/promises";
 import type { ProcessEvent } from "@stewie/adapter-kit";
 import { redactSecrets } from "@stewie/core";
-import { automated } from "../../messaging/automated-messages.prompt.js";
+import { automated } from "../../runtime/automated-messages.prompt.js";
 import { shortenPlainText } from "../../runtime/context/context-selection.js";
 import { TOOL_RESULT_TEXT_LIMIT } from "../../runtime/pi/pi-runtime-limits.js";
 import { redactShellStreams } from "./agent-environment.js";

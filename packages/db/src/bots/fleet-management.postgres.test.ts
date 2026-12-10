@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestOwner } from "../account/test-owner.test-support.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { runAsSystem, runAsTenant } from "../database/row-security.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import { createRepos } from "./bot-repository.js";
 import { commitBotUpdate } from "./bot-update.js";
 
@@ -10,8 +10,6 @@ const databaseUrl = process.env.DATABASE_URL;
 const describePostgres = process.env.VERIFY_DATABASE && databaseUrl ? describe : describe.skip;
 
 describePostgres("bot fleetManagement (PostgreSQL)", () => {
-  const provider = "sendblue";
-  const address = "+15550004444";
   let prisma: PrismaClient;
   let close: () => Promise<void>;
   let owner: { userId: string; spaceId: string; botId: string };
@@ -38,15 +36,12 @@ describePostgres("bot fleetManagement (PostgreSQL)", () => {
       await db.prisma.$disconnect();
       await db.pool.end();
     };
-    owner = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider, address }),
-    );
+    owner = await runAsSystem("test fixture", () => createTestOwner(prisma));
   });
 
   afterAll(async () => {
     if (owner) {
       await runAsSystem("test fixture cleanup", async () => {
-        await prisma.messagingIdentity.deleteMany({ where: { provider, address } });
         await prisma.organization.deleteMany({ where: { id: owner.spaceId } });
         await prisma.user.deleteMany({ where: { id: owner.userId } });
       });

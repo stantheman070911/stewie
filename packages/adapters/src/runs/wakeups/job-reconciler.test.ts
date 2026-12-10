@@ -3,13 +3,13 @@ import { stuckWorkStatusMessages } from "@stewie/core";
 import { deferred, flush } from "@stewie/core/test-async";
 import type { Pool, PrismaClient, ThreadEvents } from "@stewie/db";
 import { describe, expect, it, vi } from "vitest";
-import { returnBotMessageOutcome } from "../../messaging/bot-messages.js";
+import { returnBotMessageOutcome } from "../../bots/bot-messages.js";
 import { returnHelperOutcome } from "../../tasks/background-helpers.js";
 import { loopGuardStopText } from "../turn/tool-loop.js";
 import type { ReconciliationLeadership } from "./job-reconciler.js";
 import { createJobReconciler, createPostgresReconciliationLeadership } from "./job-reconciler.js";
 
-vi.mock("../../messaging/bot-messages.js", () => ({ returnBotMessageOutcome: vi.fn() }));
+vi.mock("../../bots/bot-messages.js", () => ({ returnBotMessageOutcome: vi.fn() }));
 vi.mock("../../tasks/background-helpers.js", () => ({ returnHelperOutcome: vi.fn() }));
 
 function publisher() {

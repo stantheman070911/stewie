@@ -1,9 +1,9 @@
 import type { MessageBlock } from "@stewie/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestOwner } from "../account/test-owner.test-support.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { asSystem, runAsSystem, runAsTenant } from "../database/row-security.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import { createThreadMessage, loadRunHistoryMessages } from "../threads/messages.js";
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -19,7 +19,6 @@ describePostgres("what a run reads of its thread (PostgreSQL)", () => {
   let spaceId: string;
   let botId: string;
   let threadId: string;
-  const address = `+1555${Math.floor(Math.random() * 9_000_000 + 1_000_000)}`;
   const ids: Record<
     "privateAsk" | "privateReply" | "channel" | "otherChannel" | "lostMarker" | "ownReply",
     string
@@ -54,7 +53,7 @@ describePostgres("what a run reads of its thread (PostgreSQL)", () => {
       }
     };
     ({ userId, spaceId, botId, threadId } = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider: "sendblue", address }),
+      createTestOwner(prisma),
     ));
     provisioned = true;
     const startRun = async (trigger: string) => {
@@ -89,7 +88,6 @@ describePostgres("what a run reads of its thread (PostgreSQL)", () => {
   afterAll(async () => {
     try {
       if (prisma && provisioned) {
-        await system.messagingIdentity.deleteMany({ where: { provider: "sendblue", address } });
         await system.organization.deleteMany({ where: { id: spaceId } });
         await system.user.deleteMany({ where: { id: userId } });
       }

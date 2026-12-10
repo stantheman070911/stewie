@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { deferred } from "@stewie/core/test-async";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestOwner } from "../account/test-owner.test-support.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { asSystem, runAsSystem, runAsTenant } from "../database/row-security.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import { finalizeRun } from "../threads/events.js";
 import { createThreadMessage } from "../threads/messages.js";
 
@@ -24,7 +24,6 @@ describePostgres("finalizing a run (PostgreSQL)", () => {
   let spaceId: string;
   let botId: string;
   let threadId: string;
-  const address = `+1555${Math.floor(Math.random() * 9_000_000 + 1_000_000)}`;
 
   beforeAll(async () => {
     const db = createDb(databaseUrl!);
@@ -38,7 +37,7 @@ describePostgres("finalizing a run (PostgreSQL)", () => {
       }
     };
     ({ userId, spaceId, botId, threadId } = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider: "sendblue", address }),
+      createTestOwner(prisma),
     ));
     provisioned = true;
   });
@@ -46,7 +45,6 @@ describePostgres("finalizing a run (PostgreSQL)", () => {
   afterAll(async () => {
     try {
       if (prisma && provisioned) {
-        await system.messagingIdentity.deleteMany({ where: { provider: "sendblue", address } });
         await system.organization.deleteMany({ where: { id: spaceId } });
         await system.user.deleteMany({ where: { id: userId } });
       }

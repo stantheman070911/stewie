@@ -32,7 +32,6 @@ import {
   uncertainEffectResult,
 } from "../../approvals/approval-effect.js";
 import { deliverFinishedShells } from "../../computers/sandbox/shell-command-stream.js";
-import { withAutomatedLabels } from "../../messaging/automated-messages.js";
 import { withCloudflareAuth } from "../../models/endpoints/cloudflare-ai-gateway.js";
 import {
   CUT_REPLY_CONTINUATION_PROMPT,
@@ -51,6 +50,7 @@ import {
   serializeTurnCheckpoint,
   unresolvedTurnCheckpointCalls,
 } from "../../runs/turn/turn-checkpoint.js";
+import { withAutomatedLabels } from "../automated-messages.js";
 import { neutralizeSpeakerLabels } from "../context/history-speakers.js";
 import type { RuntimeContextDecision } from "../context/runtime-context.js";
 import { createRuntimeContextPolicy } from "../context/runtime-context.js";

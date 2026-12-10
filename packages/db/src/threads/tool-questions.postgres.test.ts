@@ -2,10 +2,10 @@ import type { MessageBlock } from "@stewie/contracts";
 import type { SealedBoxKey } from "@stewie/core/node/sealed-box";
 import { createSealedBoxKey } from "@stewie/core/node/sealed-box";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { createTestOwner } from "../account/test-owner.test-support.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { asSystem, runAsSystem, runAsTenant } from "../database/row-security.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import {
   answerToolQuestion,
   expireRunToolQuestions,
@@ -38,7 +38,6 @@ describePostgres("tool questions (PostgreSQL)", () => {
   let runId: string;
   let messageId: string;
   let key: SealedBoxKey;
-  const address = `+1555${Math.floor(Math.random() * 9_000_000 + 1_000_000)}`;
 
   const asOwner = <T>(work: () => Promise<T>) => runAsTenant({ spaceId, userId }, work);
   const ref = () => ({ spaceId, threadId, messageId });
@@ -64,7 +63,7 @@ describePostgres("tool questions (PostgreSQL)", () => {
       }
     };
     ({ userId, spaceId, botId, threadId } = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider: "sendblue", address }),
+      createTestOwner(prisma),
     ));
     provisioned = true;
   });
@@ -106,7 +105,6 @@ describePostgres("tool questions (PostgreSQL)", () => {
   afterAll(async () => {
     try {
       if (prisma && provisioned) {
-        await system.messagingIdentity.deleteMany({ where: { provider: "sendblue", address } });
         await system.organization.deleteMany({ where: { id: spaceId } });
         await system.user.deleteMany({ where: { id: userId } });
       }

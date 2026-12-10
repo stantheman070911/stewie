@@ -1,9 +1,9 @@
 import { TAKEOVER_COMPUTER_PENDING_STATE, TAKEOVER_COMPUTER_SKIPPED_STATE } from "@stewie/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestOwner } from "../account/test-owner.test-support.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { asSystem, runAsSystem, runAsTenant } from "../database/row-security.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import { appendEvent } from "../threads/events.js";
 import type { RunLease } from "../threads/messages.js";
 import { createThreadMessage, RunHistoryWriteError } from "../threads/messages.js";
@@ -22,7 +22,6 @@ describePostgres("run history writes under a lease (PostgreSQL)", () => {
   let spaceId: string;
   let botId: string;
   let threadId: string;
-  const address = `+1555${Math.floor(Math.random() * 9_000_000 + 1_000_000)}`;
 
   beforeAll(async () => {
     const db = createDb(databaseUrl!);
@@ -36,7 +35,7 @@ describePostgres("run history writes under a lease (PostgreSQL)", () => {
       }
     };
     ({ userId, spaceId, botId, threadId } = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider: "sendblue", address }),
+      createTestOwner(prisma),
     ));
     provisioned = true;
   });
@@ -44,7 +43,6 @@ describePostgres("run history writes under a lease (PostgreSQL)", () => {
   afterAll(async () => {
     try {
       if (prisma && provisioned) {
-        await system.messagingIdentity.deleteMany({ where: { provider: "sendblue", address } });
         await system.organization.deleteMany({ where: { id: spaceId } });
         await system.user.deleteMany({ where: { id: userId } });
       }

@@ -1,19 +1,17 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { createTestOwner } from "../account/test-owner.test-support.js";
 import { createRepos } from "../bots/bot-repository.js";
 import { ComputerLimitError } from "../computers/computers.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { asSystem, runAsSystem, runAsTenant } from "../database/row-security.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import { createGroupRepos } from "./groups.js";
 
 const databaseUrl = process.env.DATABASE_URL;
 const describePostgres = process.env.VERIFY_DATABASE && databaseUrl ? describe : describe.skip;
 
 describePostgres("archived groups and their bots (PostgreSQL)", () => {
-  const provider = "sendblue";
   const stamp = String(Date.now()).slice(-7);
-  const address = `+1557${stamp}`;
   let prisma: PrismaClient;
   let close: () => Promise<void>;
   let owner: { userId: string; spaceId: string };
@@ -64,9 +62,7 @@ describePostgres("archived groups and their bots (PostgreSQL)", () => {
       await db.prisma.$disconnect();
       await db.pool.end();
     };
-    owner = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider, address }),
-    );
+    owner = await runAsSystem("test fixture", () => createTestOwner(prisma));
     actor = { ...owner, email: "groups@example.test", isDeploymentOwner: false };
   });
 
@@ -77,7 +73,6 @@ describePostgres("archived groups and their bots (PostgreSQL)", () => {
   afterAll(async () => {
     if (prisma) {
       const system = asSystem(prisma, "test fixture cleanup");
-      await system.messagingIdentity.deleteMany({ where: { provider, address } });
       if (owner) {
         await system.chatGroup.deleteMany({ where: { spaceId: owner.spaceId } });
         await system.bot.deleteMany({ where: { spaceId: owner.spaceId } });

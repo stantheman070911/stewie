@@ -18,7 +18,7 @@ import {
 import { isDatabaseUnavailable, retryWhileDatabaseUnavailable } from "@stewie/db";
 import { getLogger } from "@stewie/logging";
 import { sanitizedError } from "@stewie/logging/monitoring";
-import { returnBotMessageOutcome } from "../../messaging/bot-messages.js";
+import { returnBotMessageOutcome } from "../../bots/bot-messages.js";
 import {
   backOffRoutineAfterAccountError,
   modelAccountRefusal,

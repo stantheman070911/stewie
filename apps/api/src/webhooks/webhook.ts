@@ -2,7 +2,7 @@ import { SecretStoreUnavailableError } from "@stewie/adapter-kit";
 import { hasValidBearerToken } from "@stewie/core/node/secrets-guard";
 import type { Hono } from "hono";
 import { readBoundedBytes } from "../http/http-body.js";
-import { formatWebhookPrompt } from "../messaging/inbound-delivery.prompt.js";
+import { formatWebhookPrompt } from "../inbound/inbound-delivery.prompt.js";
 import { mountGithubWebhookRoute } from "./github-webhook.js";
 import type { WebhookDeps, WebhookSecretCache } from "./webhook-inbound.js";
 import {
@@ -17,7 +17,7 @@ import { hasValidWebhookSignature } from "./webhook-signature.js";
 export {
   formatUntrustedDeliveryPayload,
   formatWebhookPrompt,
-} from "../messaging/inbound-delivery.prompt.js";
+} from "../inbound/inbound-delivery.prompt.js";
 export {
   formatGithubEventPrompt,
   githubEventName,

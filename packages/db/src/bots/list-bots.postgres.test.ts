@@ -1,9 +1,9 @@
 import type { Pool, QueryResult } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestOwner } from "../account/test-owner.test-support.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { asSystem, runAsSystem, runAsTenant } from "../database/row-security.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import { createRepos } from "./bot-repository.js";
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -68,9 +68,6 @@ function trackMessageReads(pool: Pool): MessageRead[] {
 }
 
 describePostgres("listBots sidebar previews (PostgreSQL)", () => {
-  const provider = "sendblue";
-  const stamp = String(Date.now()).slice(-7);
-  const ownerAddress = `+1555${stamp}`;
   const window = 16;
   let prisma: PrismaClient;
   let pool: Pool;
@@ -105,9 +102,7 @@ describePostgres("listBots sidebar previews (PostgreSQL)", () => {
       await db.prisma.$disconnect();
       await db.pool.end();
     };
-    const provisioned = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider, address: ownerAddress }),
-    );
+    const provisioned = await runAsSystem("test fixture", () => createTestOwner(prisma));
     owner = provisioned;
     const actor = actorFor(owner);
     const repos = createRepos(prisma);
@@ -172,9 +167,6 @@ describePostgres("listBots sidebar previews (PostgreSQL)", () => {
 
   afterAll(async () => {
     if (prisma) {
-      await asSystem(prisma).messagingIdentity.deleteMany({
-        where: { provider, address: ownerAddress },
-      });
       if (owner) {
         await asSystem(prisma).organization.deleteMany({ where: { id: owner.spaceId } });
         await asSystem(prisma).user.deleteMany({ where: { id: owner.userId } });

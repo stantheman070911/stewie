@@ -1,9 +1,9 @@
 import type { Pool, QueryResult } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestOwner } from "../account/test-owner.test-support.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { asSystem, runAsSystem, runAsTenant } from "../database/row-security.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import { sendUserMessage } from "./events.js";
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -54,8 +54,6 @@ function trackSourceRunReads(pool: Pool): SqlRead[] {
 }
 
 describePostgres("replaying a sent message reads its first run (PostgreSQL)", () => {
-  const provider = "sendblue";
-  const address = `+1559${String(Date.now()).slice(-7)}`;
   let prisma: PrismaClient;
   let system: PrismaClient;
   let owner: PrismaClient;
@@ -79,9 +77,7 @@ describePostgres("replaying a sent message reads its first run (PostgreSQL)", ()
       await ownerDb.prisma.$disconnect();
       await ownerDb.pool.end();
     };
-    const provisioned = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider, address }),
-    );
+    const provisioned = await runAsSystem("test fixture", () => createTestOwner(prisma));
     ({ userId, spaceId, botId, threadId } = provisioned);
     await system.run.updateMany({
       where: {
@@ -94,7 +90,6 @@ describePostgres("replaying a sent message reads its first run (PostgreSQL)", ()
 
   afterAll(async () => {
     if (prisma && userId) {
-      await system.messagingIdentity.deleteMany({ where: { provider, address } });
       if (spaceId) await system.organization.deleteMany({ where: { id: spaceId } });
       await system.user.deleteMany({ where: { id: userId } });
     }

@@ -34,7 +34,7 @@ import {
   Prisma,
   withResolvedArtifactVersion,
 } from "@stewie/db";
-import { InboundAttachmentUnavailableError } from "../messaging/inbound-attachments.js";
+import { InboundAttachmentUnavailableError } from "../inbound/inbound-attachments.js";
 import type { DownloadBudget } from "../messaging/intake/download-budget.js";
 
 export async function createOwnedArtifact(

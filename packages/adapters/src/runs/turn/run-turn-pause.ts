@@ -2,9 +2,9 @@ import { AGENT_IMPORT_ASK_ACTION_ID, FIRST_BOT_SPAWN_KEY } from "@stewie/contrac
 import { displayName, redactSecrets, TAKEOVER_COMPUTER_PENDING_STATE } from "@stewie/core";
 import { storedMessageBlocks } from "@stewie/db";
 import { MAX_APPROVAL_DETAIL_LENGTH, truncate } from "../../approvals/approval-ask.js";
+import { reportBotMessageWait } from "../../bots/bot-messages.js";
 import { scheduleComputerSleep } from "../../computers/computer-idle.js";
 import { holdComputerExecutionLeaseForTakeover } from "../../computers/computer-lifecycle.js";
-import { reportBotMessageWait } from "../../messaging/bot-messages.js";
 import { scheduleRunSecretsExpiry } from "../../secrets/run-secrets-expiry.js";
 import type { RunContext } from "../assembly/run-context.js";
 import { persistTurnCheckpoint } from "../assembly/run-context.js";

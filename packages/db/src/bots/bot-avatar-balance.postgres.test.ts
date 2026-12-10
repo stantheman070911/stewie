@@ -7,19 +7,17 @@ import {
   seededLogoAvatarColor,
 } from "@stewie/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestOwner } from "../account/test-owner.test-support.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { asSystem, runAsSystem, runAsTenant } from "../database/row-security.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import { createRepos } from "./bot-repository.js";
 
 const databaseUrl = process.env.DATABASE_URL;
 const describePostgres = process.env.VERIFY_DATABASE && databaseUrl ? describe : describe.skip;
 
 describePostgres("new bot avatars (PostgreSQL)", () => {
-  const provider = "sendblue";
   // A prefix no other test file uses, so parallel files never share this account.
-  const address = `+1554${Math.floor(Math.random() * 9_000_000 + 1_000_000)}`;
   let prisma: PrismaClient;
   let close: () => Promise<void>;
   let owner: { userId: string; spaceId: string };
@@ -45,15 +43,12 @@ describePostgres("new bot avatars (PostgreSQL)", () => {
       await db.prisma.$disconnect();
       await db.pool.end();
     };
-    owner = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider, address }),
-    );
+    owner = await runAsSystem("test fixture", () => createTestOwner(prisma));
   });
 
   afterAll(async () => {
     if (prisma && owner) {
       const system = asSystem(prisma, "test fixture cleanup");
-      await system.messagingIdentity.deleteMany({ where: { provider, address } });
       await system.organization.deleteMany({ where: { id: owner.spaceId } });
       await system.user.deleteMany({ where: { id: owner.userId } });
     }
@@ -177,10 +172,7 @@ describePostgres("new bot avatars (PostgreSQL)", () => {
         }),
       ),
     ).rejects.toThrow();
-    const otherAddress = `${address}1`;
-    const other = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider, address: otherAddress }),
-    );
+    const other = await runAsSystem("test fixture", () => createTestOwner(prisma));
     try {
       await expect(
         runAsTenant(other, () =>
@@ -201,7 +193,6 @@ describePostgres("new bot avatars (PostgreSQL)", () => {
       });
     } finally {
       const system = asSystem(prisma, "test fixture cleanup");
-      await system.messagingIdentity.deleteMany({ where: { provider, address: otherAddress } });
       await system.organization.deleteMany({ where: { id: other.spaceId } });
       await system.user.deleteMany({ where: { id: other.userId } });
     }

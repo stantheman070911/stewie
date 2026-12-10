@@ -5,7 +5,7 @@ import { deferred, flush } from "@stewie/core/test-async";
 import type { PrismaClient } from "@stewie/db";
 import { IsolationError } from "@stewie/db";
 import { describe, expect, it, vi } from "vitest";
-import { InboundAttachmentUnavailableError } from "../messaging/inbound-attachments.js";
+import { InboundAttachmentUnavailableError } from "../inbound/inbound-attachments.js";
 import type { DownloadBudget } from "../messaging/intake/download-budget.js";
 import { createDownloadBudget } from "../messaging/intake/download-budget.js";
 import {

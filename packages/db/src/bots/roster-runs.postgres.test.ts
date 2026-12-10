@@ -1,9 +1,9 @@
 import type { Pool, QueryResult } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestOwner } from "../account/test-owner.test-support.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { asSystem, runAsSystem, runAsTenant } from "../database/row-security.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import { createSpaceForMember } from "../spaces/spaces.js";
 import { createRepos } from "./bot-repository.js";
 
@@ -39,7 +39,6 @@ describePostgres("bounded latest bot roster runs (PostgreSQL)", () => {
   let reads: number[];
   let owner: { userId: string; spaceId: string };
   let otherSpace = "";
-  const address = `+1559${String(Date.now()).slice(-7)}`;
   const actorFor = (spaceId: string) => ({
     ...owner,
     spaceId,
@@ -60,9 +59,7 @@ describePostgres("bounded latest bot roster runs (PostgreSQL)", () => {
       await prisma.$disconnect();
       await db.pool.end();
     };
-    const identity = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider: "sendblue", address }),
-    );
+    const identity = await runAsSystem("test fixture", () => createTestOwner(prisma));
     owner = identity;
     await asSystem(prisma).bot.update({
       where: { id: identity.botId },
@@ -157,9 +154,6 @@ describePostgres("bounded latest bot roster runs (PostgreSQL)", () => {
   });
   afterAll(async () => {
     if (owner) {
-      await asSystem(prisma).messagingIdentity.deleteMany({
-        where: { provider: "sendblue", address },
-      });
       await asSystem(prisma).organization.deleteMany({
         where: { id: { in: [owner.spaceId, otherSpace] } },
       });

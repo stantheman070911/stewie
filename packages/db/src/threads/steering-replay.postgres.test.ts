@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestOwner } from "../account/test-owner.test-support.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { asSystem, runAsSystem, runAsTenant } from "../database/row-security.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import { expireStuckRun } from "../runs/expire-stuck-run.js";
 import { finalizeRun, sendUserMessage } from "./events.js";
 import { createThreadMessage, loadRunHistoryMessages } from "./messages.js";
@@ -36,9 +36,7 @@ describePostgres("steering after a run ends without completing (PostgreSQL)", ()
         await db.pool.end();
       }
     };
-    const identity = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider: "sendblue", address }),
-    );
+    const identity = await runAsSystem("test fixture", () => createTestOwner(prisma));
     ({ userId, spaceId, botId, threadId } = identity);
     provisioned = true;
   });
@@ -46,7 +44,6 @@ describePostgres("steering after a run ends without completing (PostgreSQL)", ()
   afterAll(async () => {
     try {
       if (prisma && provisioned) {
-        await system.messagingIdentity.deleteMany({ where: { provider: "sendblue", address } });
         await system.organization.deleteMany({ where: { id: spaceId } });
         await system.user.deleteMany({ where: { id: { in: [userId, partnerId] } } });
       }

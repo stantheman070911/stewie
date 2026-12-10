@@ -16,7 +16,7 @@ import type { Hono } from "hono";
 import { transcribeInboundVoice } from "../calls/voice.js";
 import { storeInboundAttachment } from "../content/artifacts.js";
 import type { AppEnv } from "../env.js";
-import type { InboundAttachmentStore } from "./inbound-attachments.js";
+import type { InboundAttachmentStore } from "../inbound/inbound-attachments.js";
 import { createDownloadBudget } from "./intake/download-budget.js";
 import { DOWNLOAD_BUDGET_FILES } from "./intake/limits.js";
 import { createMessagingInboundHandler } from "./messaging-inbound.js";

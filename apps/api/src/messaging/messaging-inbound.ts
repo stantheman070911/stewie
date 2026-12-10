@@ -53,15 +53,15 @@ import {
   THREAD_LOCK_TRANSACTION_OPTIONS,
 } from "@stewie/db";
 import { bestEffort, getLogger } from "@stewie/logging";
+import type { InboundAttachmentStore } from "../inbound/inbound-attachments.js";
+import { storeInboundAttachments } from "../inbound/inbound-attachments.js";
+import { formatMessagingEventPrompt } from "../inbound/inbound-delivery.prompt.js";
 import {
   cancelThreadRuns,
   finishThreadStop,
   STOPPED_BY_MESSAGE_NOTE,
 } from "../threads/thread-stop.js";
 import { deliverWebhookEvent } from "../webhooks/webhook-inbound.js";
-import type { InboundAttachmentStore } from "./inbound-attachments.js";
-import { storeInboundAttachments } from "./inbound-attachments.js";
-import { formatMessagingEventPrompt } from "./inbound-delivery.prompt.js";
 import {
   DIRECT_ATTACHMENT_ATTEMPTS,
   DIRECT_ATTACHMENT_TIMEOUT_MS,

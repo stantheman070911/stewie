@@ -45,10 +45,10 @@ import {
 } from "@stewie/db";
 import { getLogger } from "@stewie/logging";
 import { z } from "zod";
+import { loadBotMessageContext } from "../bots/bot-messages.js";
 import { loadRunOrigin } from "../runs/lifecycle/run-origin.js";
 import { isUserProgressClientNonce } from "../runs/lifecycle/user-progress.js";
 import { wakeRun } from "../runs/wakeups/wake-run.js";
-import { loadBotMessageContext } from "./bot-messages.js";
 import { MessagingSendError } from "./chat-sdk-surface.js";
 import { attributedReply, splitOutboundBody } from "./messaging-platforms.js";
 import { resolveMessagingThreadId } from "./team-chat/team-chat-messaging.js";

@@ -10,10 +10,10 @@ import {
   RunHistoryWriteError,
 } from "@stewie/db";
 import { describe, expect, it, vi } from "vitest";
+import { loadBotMessageContext, returnBotMessageOutcome } from "../../bots/bot-messages.js";
 import type * as ComputerLifecycleModule from "../../computers/computer-lifecycle.js";
-import { PARTIAL_REPLY_NOTE } from "../../messaging/automated-messages.prompt.js";
-import { loadBotMessageContext, returnBotMessageOutcome } from "../../messaging/bot-messages.js";
 import type * as ModelVisionModule from "../../models/model-vision.js";
+import { PARTIAL_REPLY_NOTE } from "../../runtime/automated-messages.prompt.js";
 import {
   GROUP_UNADDRESSED_REPLY_GUIDANCE,
   messagesModeReplyGuidance,
@@ -43,7 +43,7 @@ vi.mock("../lifecycle/run-notifications.js", async (importOriginal) => ({
   notifyRun: vi.fn(async () => undefined),
 }));
 
-vi.mock("../../messaging/bot-messages.js", () => ({
+vi.mock("../../bots/bot-messages.js", () => ({
   loadBotMessageContext: vi.fn(async () => ({
     fromBotId: "caller",
     fromBotName: "Caller",

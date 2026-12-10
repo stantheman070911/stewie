@@ -1,10 +1,10 @@
 import { deferred } from "@stewie/core/test-async";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestOwner } from "../account/test-owner.test-support.js";
 import { createRepos } from "../bots/bot-repository.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { asSystem, runAsSystem, runAsTenant } from "../database/row-security.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import { appendEventInTransaction } from "../threads/events.js";
 import { createThreadMessageInTransaction } from "../threads/messages.js";
 import { createGroupRepos } from "./groups.js";
@@ -46,7 +46,6 @@ describePostgres("group deletion lock order (PostgreSQL)", { concurrent: false }
   let botIds: string[];
   let groupId: string;
   let threadId: string;
-  const address = `+1555${Math.floor(Math.random() * 9_000_000 + 1_000_000)}`;
 
   beforeAll(async () => {
     const db = createDb(databaseUrl!);
@@ -60,9 +59,7 @@ describePostgres("group deletion lock order (PostgreSQL)", { concurrent: false }
         await db.pool.end();
       }
     };
-    const identity = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider: "sendblue", address }),
-    );
+    const identity = await runAsSystem("test fixture", () => createTestOwner(prisma));
     provisioned = true;
     actor = {
       userId: identity.userId,
@@ -93,7 +90,6 @@ describePostgres("group deletion lock order (PostgreSQL)", { concurrent: false }
   afterAll(async () => {
     try {
       if (prisma && provisioned) {
-        await system.messagingIdentity.deleteMany({ where: { provider: "sendblue", address } });
         await system.organization.deleteMany({ where: { id: actor.spaceId } });
         await system.user.deleteMany({ where: { id: actor.userId } });
       }

@@ -10,7 +10,7 @@ Finished batches are summarized at the end. Their full record (what each removed
 ## Where it stands (2026-12-10)
 
 - **Done:** Batches 1 to 4, the adopted upstream fixes, the rename, and Batch 5 groups 1 to 6.
-- **Next:** Batch 5 group 7 (messaging), in two commits: 7a moves the core code that lives inside the subsystem, 7b cuts it. Each group waits for the owner's go.
+- **Next:** Batch 5 group 7 (messaging), in two commits: 7a moves the core code that lives inside the subsystem (done, hash pending), 7b cuts it. Each group waits for the owner's go.
 - **After that:** Batch 5 groups 8 and 9, Batch 5b (the billing stack), then Batch 6 (simplifications, legacy RPCs, test pruning).
 - **No releases.** Stewie cuts none. `CHANGELOG.md` keeps only the version headings that `compat-shim` markers name, plus `0.16.0` (the release Stewie forked from) for good: `compat-shims.test.mjs` fails when it lists no release.
 
@@ -95,11 +95,11 @@ Verified against `8695630`; line numbers are at that commit. Each provider lives
 
 7a. Move the core code out of the subsystem first:
 
-- [ ] `adapters/src/messaging/bot-messages.ts` and its test to `adapters/src/bots/`: bot-to-bot messages, used by run assembly, lifecycle, the tool gate and `run-tools-messaging.ts`.
-- [ ] `adapters/src/messaging/automated-messages{,.prompt}.ts` and the test to `adapters/src/runtime/`: the label on what Stewie adds in the user's role (`pi-runtime.ts:35`, `shell-command-stream.ts:4`, `continuation.prompt.ts:1`, `run-assembly-history.ts:9`).
-- [ ] `apps/api/src/messaging/inbound-delivery.prompt.ts` (email and both webhooks) with its test, and `inbound-attachments.ts` (`content/artifacts.ts:37`), to `apps/api/src/inbound/`.
-- [ ] Core, out of `core/src/messaging/`: `sanitizeMessagingLabel` (email, approvals, bot messages) to `messages/text-safety.ts`; `nonOwnerChatPrivacyBlock` (also chosen for a delegated run with no origin, `run-assembly-records.ts:257-265`) to `bots/bot-messages.prompt.ts`; `messaging-commands.ts` to `threads/`.
-- [ ] 19 `packages/db` Postgres suites create their owner, space, bot and thread through `provisionMessagingIdentity`; give them a plain owner fixture. `external-conversations-preview.postgres.test.ts` is messaging-only and goes in 7b.
+- [x] `adapters/src/messaging/bot-messages.ts` and its test to `adapters/src/bots/`: bot-to-bot messages, used by run assembly, lifecycle, the tool gate and `run-tools-messaging.ts`.
+- [x] `adapters/src/messaging/automated-messages{,.prompt}.ts` and the test to `adapters/src/runtime/`: the label on what Stewie adds in the user's role (`pi-runtime.ts:35`, `shell-command-stream.ts:4`, `continuation.prompt.ts:1`, `run-assembly-history.ts:9`).
+- [x] `apps/api/src/messaging/inbound-delivery.prompt.ts` (email and both webhooks) with its test, and `inbound-attachments.ts` (`content/artifacts.ts:37`), to `apps/api/src/inbound/`.
+- [x] Core, out of `core/src/messaging/`: `sanitizeMessagingLabel` (email, approvals, bot messages) to `messages/text-safety.ts`; `nonOwnerChatPrivacyBlock` (also chosen for a delegated run with no origin, `run-assembly-records.ts:257-265`) to `bots/bot-messages.prompt.ts`; `messaging-commands.ts` to `threads/`.
+- [x] 19 `packages/db` Postgres suites created their owner, space, bot and thread through `provisionMessagingIdentity`; they now use `createTestOwner` (`db/src/account/test-owner.test-support.ts`). `external-conversations-preview.postgres.test.ts` is messaging-only and goes in 7b.
 - Moving a `*.prompt.ts` changes `runs.promptVersion` (the hash covers paths); no eval exists.
 
 7b. Cut:

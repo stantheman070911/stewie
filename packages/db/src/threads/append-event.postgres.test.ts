@@ -1,9 +1,9 @@
 import { deferred } from "@stewie/core/test-async";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { createTestOwner } from "../account/test-owner.test-support.js";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
 import { asSystem, runAsSystem, runAsTenant } from "../database/row-security.js";
-import { provisionMessagingIdentity } from "../messaging/messaging.js";
 import type { AppendEventInput } from "./events.js";
 import { appendEvent } from "./events.js";
 import { RunHistoryWriteError } from "./messages.js";
@@ -22,7 +22,6 @@ describePostgres("appending a thread event (PostgreSQL)", () => {
   let botId: string;
   let threadId: string;
   let runId: string;
-  const address = `+1555${Math.floor(Math.random() * 9_000_000 + 1_000_000)}`;
 
   const append = (input: Partial<AppendEventInput> = {}) =>
     runAsTenant({ spaceId, userId }, () =>
@@ -80,7 +79,7 @@ describePostgres("appending a thread event (PostgreSQL)", () => {
       }
     };
     ({ userId, spaceId, botId, threadId } = await runAsSystem("test fixture", () =>
-      provisionMessagingIdentity(prisma, { provider: "sendblue", address }),
+      createTestOwner(prisma),
     ));
     provisioned = true;
   });
@@ -108,7 +107,6 @@ describePostgres("appending a thread event (PostgreSQL)", () => {
   afterAll(async () => {
     try {
       if (prisma && provisioned) {
-        await system.messagingIdentity.deleteMany({ where: { provider: "sendblue", address } });
         await system.organization.deleteMany({ where: { id: spaceId } });
         await system.user.deleteMany({ where: { id: userId } });
       }

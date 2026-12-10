@@ -12,6 +12,7 @@ import {
   messageConnectedAgent,
   respondAgentConnection,
 } from "../../bots/agent-connections.js";
+import { messageBot, unresolvedBotError } from "../../bots/bot-messages.js";
 import { handoffToGroupBot } from "../../bots/group-handoff.js";
 import { findPostableGroup, postToGroup } from "../../bots/group-post.js";
 import { endCallFromTool, requestUserCall } from "../../calls/call-request.js";
@@ -19,7 +20,6 @@ import {
   normalizeWorkspacePath,
   resolveBotWorkspacePath,
 } from "../../computers/screens/computer-support.js";
-import { messageBot, unresolvedBotError } from "../../messaging/bot-messages.js";
 import { startBackgroundHelper } from "../../tasks/background-helpers.js";
 import type { RunContext } from "../assembly/run-context.js";
 import {

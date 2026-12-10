@@ -8,17 +8,17 @@ import {
   SILENT_ALLOWED_TOOL_CONTINUATION_PROMPT,
   SILENT_TOOL_CONTINUATION_PROMPT,
 } from "../runs/assembly/continuation.prompt.js";
-import {
-  OPENAI_COMPATIBLE_PROVIDER_ID,
-  registerOpenAiCompatibleRuntime,
-} from "../runtime/pi/models/pi-openai-compatible-provider.js";
-import { reliableModelStream } from "../runtime/pi/stream/pi-runtime-stream.js";
 import { relabelToolImageMessages, withAutomatedLabels } from "./automated-messages.js";
 import {
   AUTOMATED_MESSAGE_LABEL,
   TOOL_IMAGES_LABEL,
   TOOL_IMAGES_TEXT,
 } from "./automated-messages.prompt.js";
+import {
+  OPENAI_COMPATIBLE_PROVIDER_ID,
+  registerOpenAiCompatibleRuntime,
+} from "./pi/models/pi-openai-compatible-provider.js";
+import { reliableModelStream } from "./pi/stream/pi-runtime-stream.js";
 
 const image = { type: "image_url", image_url: { url: "data:image/png;base64,aGk=" } };
 
