@@ -10,7 +10,7 @@ Finished batches are summarized at the end. Their full record (what each removed
 ## Where it stands (2026-12-10)
 
 - **Done:** Batches 1 to 4, the adopted upstream fixes, the rename, and Batch 5 groups 1 to 6.
-- **Next:** Batch 5 group 7 (messaging), in two commits: 7a moves the core code that lives inside the subsystem (done, hash pending), 7b cuts it. Each group waits for the owner's go.
+- **Next:** Batch 5 group 7 (messaging), in two commits: 7a moves the core code that lives inside the subsystem (done in `5180354b4`), 7b cuts it. Each group waits for the owner's go.
 - **After that:** Batch 5 groups 8 and 9, Batch 5b (the billing stack), then Batch 6 (simplifications, legacy RPCs, test pruning).
 - **No releases.** Stewie cuts none. `CHANGELOG.md` keeps only the version headings that `compat-shim` markers name, plus `0.16.0` (the release Stewie forked from) for good: `compat-shims.test.mjs` fails when it lists no release.
 
