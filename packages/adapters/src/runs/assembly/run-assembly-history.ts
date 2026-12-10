@@ -1,4 +1,9 @@
-import { botMessageAllowsSilence, sliceWellFormed, userTurnMessageForRun } from "@stewie/core";
+import {
+  botMessageAllowsSilence,
+  redactSecrets,
+  sliceWellFormed,
+  userTurnMessageForRun,
+} from "@stewie/core";
 import {
   isPartialReplyClientNonce,
   loadCurrentRunImageMessages,
@@ -259,6 +264,7 @@ export async function loadTurnContext(
         ? Promise.resolve("")
         : loadAgentMemoryContext(deps.memory, bot.id, context, {
             today: latestEndedDate(deps.now?.() ?? new Date()),
+            hide: (content) => redactSecrets(content, hold.secrets),
           }),
       savedContextHidden
         ? Promise.resolve("")

@@ -1,4 +1,5 @@
 import type { AdapterContext, MemorySnapshot, MemoryStore } from "@stewie/adapter-kit";
+import { redactSecrets } from "@stewie/core";
 import { describe, expect, it, vi } from "vitest";
 import { loadAgentMemoryContext } from "./memory-context.js";
 import { AGENT_MEMORY_MAX_BYTES, buildAgentMemoryPrompt } from "./memory-context.prompt.js";
@@ -492,5 +493,21 @@ describe("memory prompt escaping", () => {
     ]);
 
     expect(plan.documents[0]).toMatchObject({ totalBytes: 8, includedBytes: 8, truncated: false });
+  });
+
+  it("hides a protected value before escaping can change how it reads", () => {
+    const secret = "pass<9f3K2pQ7xY8wZ";
+    const memory = [
+      {
+        scope: "bot" as const,
+        path: "MEMORY.md",
+        revision: 1,
+        content: `Vendor portal: ${secret}`,
+      },
+    ];
+    const hide = (content: string) => redactSecrets(content, [secret]);
+
+    expect(redactSecrets(buildAgentMemoryPrompt(memory).text!, [secret])).toContain("9f3K2pQ");
+    expect(buildAgentMemoryPrompt(memory, undefined, hide).text).not.toContain("9f3K2pQ");
   });
 });

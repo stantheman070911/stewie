@@ -72,7 +72,11 @@ describe("deleting a shared memory document", () => {
 });
 
 describe("remembering in another private memory document", () => {
-  const remember = (args: Record<string, unknown>, documents: unknown[]) => {
+  const remember = (
+    args: Record<string, unknown>,
+    documents: unknown[],
+    secrets: string[] = [],
+  ) => {
     const memory = {
       read: vi.fn(async () => ({ documents })),
       commit: vi.fn(async () => ({})),
@@ -80,6 +84,7 @@ describe("remembering in another private memory document", () => {
     const ctx = {
       runId: "run-1",
       run: { userId: "user-1" },
+      secrets,
       bot: { id: "bot-1" },
       thread: { id: "thread-1" },
       context: {},
@@ -95,6 +100,19 @@ describe("remembering in another private memory document", () => {
     );
     return { memory, result };
   };
+
+  it("hides protected values in the entries an edit error lists back", async () => {
+    const { result } = remember(
+      {
+        operations: [{ action: "replace", old_text: "Lives in Rome", content: "- Lives in Oslo" }],
+      },
+      [{ path: "MEMORY.md", content: "- Lives in Paris, door code 9f3K2pQ7xY8wZ\n", revision: 1 }],
+      ["9f3K2pQ7xY8wZ"],
+    );
+    const error = JSON.stringify(await result);
+    expect(error).toContain("Lives in Paris");
+    expect(error).not.toContain("9f3K2pQ7xY8wZ");
+  });
 
   it("edits one entry and leaves the rest of the document", async () => {
     const { memory, result } = remember(
